@@ -1317,6 +1317,7 @@
       { label: state.dark ? 'Use light theme' : 'Use dark theme', action: () => { state.dark = !state.dark; applyTheme(); } },
       { label: 'Agent provider settings', action: openAgentSettings },
       { label: 'Check LaTeX setup', action: async () => { await checkDependencies(false); $('dependency-overlay').classList.remove('hidden'); } },
+      { label: 'Check for updates\u2026', action: checkForUpdate },
       '-',
       { label: 'Quit', kbd: 'Ctrl+Q', action: () => api().quit() },
     ];
@@ -2455,6 +2456,156 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Updates
+  // ---------------------------------------------------------------------------
+  const update = { state: { status: 'idle' }, timer: null, seconds: 0, waiting: false, postponed: false };
+  const updateVisible = ['available', 'downloading', 'ready', 'installing', 'error'];
+  const megabytes = (bytes) => Math.max(1, Math.round((bytes || 0) / 1e6));
+
+  // Release notes arrive as HTML from GitHub. Only their text is used.
+  function updateNotes(html) {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    const items = [...doc.querySelectorAll('li')].map((li) => li.textContent);
+    const lines = (items.length ? items : doc.body.textContent.split('\n')).map((line) => line.replace(/\s+/g, ' ').trim());
+    return lines.filter((line) => line && !/^full changelog/i.test(line)).slice(0, 6).map((line) => (line.length > 170 ? line.slice(0, 168).trimEnd() + '\u2026' : line));
+  }
+
+  function placeUpdateCard() {
+    const card = $('update-card');
+    const anchor = $('btn-update').getBoundingClientRect();
+    card.style.top = anchor.bottom + 8 + 'px';
+    card.style.left = Math.max(8, Math.min(anchor.right - card.offsetWidth, window.innerWidth - card.offsetWidth - 8)) + 'px';
+  }
+
+  function showUpdateCard(open) {
+    $('update-card').classList.toggle('hidden', !open);
+    $('btn-update').setAttribute('aria-expanded', String(open));
+    if (open) placeUpdateCard();
+  }
+
+  function renderUpdate() {
+    const s = update.state;
+    const visible = updateVisible.includes(s.status);
+    $('btn-update').classList.toggle('hidden', !visible);
+    if (!visible) { showUpdateCard(false); return; }
+    const downloading = s.status === 'downloading';
+    const percent = Math.floor(s.percent || 0);
+    const text = {
+      available: ['LeafCraft ' + s.version + ' is available', 'You have ' + s.current + (s.size ? '. The download is ' + megabytes(s.size) + ' MB.' : '.'), 'Update'],
+      downloading: ['Downloading LeafCraft ' + s.version, megabytes(s.transferred) + ' of ' + megabytes(s.total) + ' MB. You can keep working.', percent + '%'],
+      ready: ['LeafCraft ' + s.version + ' is ready', update.postponed ? 'It installs when you close LeafCraft, or you can restart now.' : update.waiting ? 'Restarting once the current ' + (state.agentBusy ? 'agent task' : 'build') + ' finishes.' : 'Saving your work and restarting in ' + update.seconds + '\u2026', 'Restart to update'],
+      installing: ['Installing LeafCraft ' + s.version, 'LeafCraft closes now and opens again by itself.', 'Installing'],
+      error: ['The update didn\u2019t go through', (s.error || 'The download stopped.') + ' You still have ' + s.current + '.', 'Update'],
+    }[s.status];
+    $('update-title').textContent = text[0];
+    if ($('update-detail').textContent !== text[1]) $('update-detail').textContent = text[1];
+    $('update-detail').setAttribute('aria-live', downloading ? 'off' : 'polite');
+    $('update-label').textContent = text[2];
+    $('btn-update').style.setProperty('--done', downloading ? percent : 100);
+    $('update-notes').replaceChildren(...(s.status === 'available' ? updateNotes(s.notes) : []).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
+    $('update-progress').classList.toggle('hidden', !downloading);
+    $('update-progress').setAttribute('aria-valuenow', percent);
+    $('update-progress').style.setProperty('--part', (s.percent || 0) / 100);
+    const go = { available: s.installable ? 'Upgrade' : 'Get the new version', ready: 'Restart now', error: 'Try again' }[s.status];
+    $('btn-update-go').classList.toggle('hidden', !go);
+    $('btn-update-go').textContent = go || '';
+    const later = { available: 'Later', downloading: 'Cancel', ready: update.postponed ? '' : 'Later', error: 'Later' }[s.status];
+    $('btn-update-later').classList.toggle('hidden', !later);
+    $('btn-update-later').textContent = later || '';
+    $('btn-update-notes').classList.toggle('hidden', s.status === 'installing');
+    $('btn-update-notes').textContent = s.status === 'error' ? 'Download it yourself' : 'Release notes';
+    $('btn-update-close').classList.toggle('hidden', s.status === 'installing');
+    if (!$('update-card').classList.contains('hidden')) placeUpdateCard();
+  }
+
+  function onUpdateState(next) {
+    const before = update.state;
+    update.state = next;
+    if (next.status === 'ready' && before.status !== 'ready') { update.postponed = false; startUpdateCountdown(); showUpdateCard(true); }
+    renderUpdate();
+    // Each new version opens the notice by itself once. After that the button in the top bar is enough.
+    if (next.status === 'available' && before.status !== 'available' && before.status !== 'downloading' && localStorage.getItem('updateSeen') !== next.version) {
+      localStorage.setItem('updateSeen', next.version);
+      showUpdateCard(true);
+    }
+    if (next.status === 'error') showUpdateCard(true);
+  }
+
+  function startUpdateCountdown() {
+    clearInterval(update.timer);
+    update.seconds = 5;
+    const busy = () => state.isCompiling || state.agentBusy;
+    update.waiting = busy();
+    update.timer = setInterval(() => {
+      if (busy()) { update.waiting = true; update.seconds = 5; }
+      else if (update.waiting) update.waiting = false;
+      else if (--update.seconds <= 0) { installUpdate(); return; }
+      renderUpdate();
+    }, 1000);
+  }
+
+  async function installUpdate() {
+    clearInterval(update.timer);
+    try {
+      await saveAll(true);
+      localStorage.setItem('afterUpdate', JSON.stringify({ from: update.state.current, root: state.projectRoot, file: state.activePath }));
+      await api().updateInstall();
+    } catch (error) {
+      update.postponed = true;
+      renderUpdate();
+      showError('Could not save your work, so the update is on hold', error);
+    }
+  }
+
+  async function checkForUpdate() {
+    toast('Checking for updates\u2026');
+    try {
+      const result = await api().updateCheck();
+      if (updateVisible.includes(result.status)) { onUpdateState(result); showUpdateCard(true); }
+      else if (result.status === 'unsupported') toast('Updates only work in the installed app.');
+      else toast('You have the latest version, ' + result.current + '.');
+    } catch (_) { toast('Could not reach GitHub to check for updates.'); }
+  }
+
+  // After an upgrade, put the user back where they were.
+  async function resumeAfterUpdate() {
+    const saved = localStorage.getItem('afterUpdate');
+    if (!saved) return;
+    localStorage.removeItem('afterUpdate');
+    const { from, root, file } = JSON.parse(saved);
+    if (root && await api().exists(root)) {
+      await loadProject(root);
+      if (file && await api().exists(file)) await openFile(file);
+    }
+    const { current } = await api().updateState();
+    if (current !== from) toast('LeafCraft is now version ' + current + '.');
+  }
+
+  function setupUpdates() {
+    $('btn-update').onclick = () => showUpdateCard($('update-card').classList.contains('hidden'));
+    // Closing the card during the countdown also holds the restart: nothing should close unseen.
+    const dismiss = () => {
+      if (update.state.status === 'ready') { clearInterval(update.timer); update.postponed = true; renderUpdate(); }
+      showUpdateCard(false);
+    };
+    $('btn-update-close').onclick = dismiss;
+    $('update-card').onkeydown = (e) => { if (e.key === 'Escape') { dismiss(); $('btn-update').focus(); } };
+    $('btn-update-notes').onclick = () => api().openExternal(update.state.releases);
+    $('btn-update-later').onclick = () => {
+      if (update.state.status === 'downloading') api().updateCancel();
+      else dismiss();
+    };
+    $('btn-update-go').onclick = () => {
+      if (update.state.status === 'ready') installUpdate();
+      else if (!update.state.installable) api().openExternal(update.state.releases);
+      else api().updateDownload();
+    };
+    window.addEventListener('resize', () => { if (!$('update-card').classList.contains('hidden')) placeUpdateCard(); });
+    try { api().on('update:state', onUpdateState); } catch (_) { /* preload bridge unavailable */ }
+    api().updateState().then(onUpdateState).catch(() => {});
+  }
+
+  // ---------------------------------------------------------------------------
   // Boot
   // ---------------------------------------------------------------------------
   async function init() {
@@ -2482,6 +2633,8 @@
       setupResizer($('sidebar-resizer'), $('sidebar'), 'left', 180, 420, 'w:sidebar');
       setupResizer($('agent-resizer'), $('agent-panel'), 'right', 300, 640, 'w:agent');
       finishSplash();
+      setupUpdates();
+      resumeAfterUpdate().catch((error) => console.warn('Could not reopen the project:', error));
       api().agentGetConfig().then((config) => { picker.baseUrl = config.baseUrl; if (!state.agentModel) setAgentModel(config.model); }).catch(() => {});
       checkDependencies(true).catch((error) => console.warn('Dependency check failed:', error));
     } catch (error) {

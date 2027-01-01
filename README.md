@@ -18,6 +18,7 @@ A polished, free, local-first **Electron-based LaTeX editor** that runs entirely
 - **Download compiled PDF**
 - **Model picker in chat** — search every model your provider offers, filter to free ones, and switch at any time
 - **Sample LaTeX template** included
+- **One-click updates** — the installed Windows app checks GitHub for a newer release, then downloads and installs it when you click **Upgrade** and reopens your project
 
 ## Getting Started
 

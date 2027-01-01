@@ -49,7 +49,7 @@
 
   <div id="splash">
     <div class="splash-card">
-      <div class="brand-mark large">P</div>
+      <img class="splash-mark" src="../assets/icon.svg" alt="" width="56" height="56" />
       <p id="splash-status">Starting…</p>
       <div class="splash-track"><div id="splash-bar"></div></div>
     </div>
@@ -63,6 +63,7 @@
       </div>
       <div id="view-switch" class="seg" role="group" aria-label="Layout"><button type="button" data-view="editor">Editor</button><button type="button" data-view="split">Split</button><button type="button" data-view="pdf">PDF</button></div>
       <div class="tb-group tb-right">
+        <button id="btn-update" type="button" class="update-btn hidden" aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card"><svg class="update-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><circle id="update-ring" cx="10" cy="10" r="7.500" pathLength="100"/></svg><span id="update-label">Update</span></button>
         <span id="compile-status" class="compile-status" role="status"></span>
         <button id="btn-stop" type="button" class="btn-stop hidden" title="Stop compilation">Stop</button>
         <div class="split-btn">
@@ -261,6 +262,21 @@
       <div id="palette-list" class="palette-list" role="listbox"></div>
     </div>
   </div>
+
+  <section id="update-card" class="popover update-card hidden" role="dialog" aria-labelledby="update-title">
+    <header>
+      <img src="../assets/icon.svg" alt="" width="36" height="36" />
+      <div><h3 id="update-title"></h3><p id="update-detail" role="status"></p></div>
+      <button id="btn-update-close" type="button" class="icon-btn small" title="Close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <ul id="update-notes"></ul>
+    <div id="update-progress" class="update-progress" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    <footer>
+      <button id="btn-update-notes" type="button" class="update-link">Release notes</button>
+      <button id="btn-update-later" type="button" class="btn-secondary">Later</button>
+      <button id="btn-update-go" type="button" class="btn-primary">Upgrade</button>
+    </footer>
+  </section>
 
   <div id="agent-settings-overlay" class="overlay hidden">
     <form id="agent-settings-form" class="modal">

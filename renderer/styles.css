@@ -114,8 +114,6 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 .field { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
 .field:focus { outline: none; border-color: var(--accent); }
 
-.brand-mark { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
-.brand-mark.large { width: 44px; height: 44px; border-radius: 12px; font-size: 22px; }
 .spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -478,6 +476,29 @@ body.no-project .tb-right { grid-column: 3; }
 .template-card span { color: var(--muted); font-size: 12.5px; }
 @media (max-width: 520px) { .template-grid { grid-template-columns: 1fr; } }
 .dependency-status.ready { color: var(--accent); }
+
+/* ---------- Updates ---------- */
+.splash-mark { display: block; }
+.update-btn { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 28px; margin-right: 12px; padding: 0 11px 0 8px; border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums; transition: box-shadow 0.12s; }
+.update-btn:hover, .update-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+.update-ring { width: 15px; height: 15px; fill: none; stroke-width: 2.6; transform: rotate(-90deg); }
+.update-ring circle { stroke: currentColor; opacity: 0.28; }
+.update-ring circle + circle { opacity: 1; stroke-linecap: round; stroke-dasharray: var(--done, 100) 100; transition: stroke-dasharray 0.25s linear; }
+.update-card { width: 372px; max-width: calc(100vw - 16px); padding: 16px; border-radius: 14px; animation: update-in 0.22s var(--ease); }
+@keyframes update-in { from { opacity: 0; transform: translateY(-6px); } }
+.update-card header { display: flex; align-items: flex-start; gap: 12px; }
+.update-card header > div { flex: 1; min-width: 0; }
+.update-card h3 { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.update-card header p { margin-top: 1px; color: var(--muted); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.update-card ul { max-height: 190px; overflow: auto; margin: 14px 0 0; padding: 0 0 0 48px; color: var(--soft); font-size: 13px; line-height: 1.45; }
+.update-card ul:empty { display: none; }
+.update-card li { margin-bottom: 6px; padding-left: 2px; }
+.update-card li::marker { color: var(--accent); }
+.update-progress { height: 4px; margin: 16px 0 0 48px; border-radius: 2px; background: var(--active); overflow: hidden; }
+.update-progress span { display: block; height: 100%; border-radius: 2px; background: var(--accent); transform: scaleX(var(--part, 0)); transform-origin: 0 50%; transition: transform 0.25s linear; }
+.update-card footer { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.update-link { margin-right: auto; padding: 4px 0; color: var(--muted); font-size: 12.5px; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.update-link:hover { color: var(--text); }
 
 .toasts { position: fixed; left: 50%; bottom: 44px; z-index: 480; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .toast { max-width: 460px; padding: 9px 14px; border-radius: var(--radius); background: var(--text); color: var(--surface); box-shadow: var(--shadow); animation: toast-in 0.18s var(--ease); }

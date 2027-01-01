@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3ecb82"/><stop offset="1" stop-color="#087040"/></linearGradient></defs>
+  <path fill="url(#g)" d="M118 62H508A454 454 0 0 1 962 516V906A56 56 0 0 1 906 962H516A454 454 0 0 1 62 508V118A56 56 0 0 1 118 62Z"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path id="vein" stroke-width="68" d="M322 322L800 800"/>
+    <g id="branches" stroke-width="56"><path d="M478 478V300"/><path d="M478 478H300"/><path d="M650 650V424"/><path d="M650 650H424"/></g>
+  </g>
+</svg>

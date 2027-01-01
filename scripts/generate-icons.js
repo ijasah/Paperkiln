@@ -1,105 +1,73 @@
+// Renders assets/icon.svg to the PNG, ICO and ICNS files the installers use.
+// Run with: npm run icons
+const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
 
-const outputDir = path.join(__dirname, '..', 'assets');
-fs.mkdirSync(outputDir, { recursive: true });
+const dir = path.join(__dirname, '..', 'assets');
+const svg = fs.readFileSync(path.join(dir, 'icon.svg'), 'utf8');
 
-const crcTable = Array.from({ length: 256 }, (_, index) => {
-  let value = index;
-  for (let bit = 0; bit < 8; bit++) value = (value & 1) ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
-  return value >>> 0;
-});
-
-function crc32(buffer) {
-  let value = 0xffffffff;
-  for (const byte of buffer) value = crcTable[(value ^ byte) & 0xff] ^ (value >>> 8);
-  return (value ^ 0xffffffff) >>> 0;
+// Small sizes drop the side veins and thicken the middle one, so the leaf stays readable in the taskbar.
+function artwork(size) {
+  if (size > 40) return svg;
+  return svg.replace(/<g id="branches"[\s\S]*?<\/g>/, '').replace('stroke-width="68"', 'stroke-width="' + (size <= 20 ? 120 : 100) + '"');
 }
 
-function chunk(type, data) {
-  const name = Buffer.from(type, 'ascii');
-  const body = Buffer.concat([name, data]);
-  const result = Buffer.alloc(12 + data.length);
-  result.writeUInt32BE(data.length, 0);
-  body.copy(result, 4);
-  result.writeUInt32BE(crc32(body), 8 + data.length);
-  return result;
-}
+app.disableHardwareAcceleration();
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ show: false });
+  await win.loadURL('about:blank');
+  const render = async (size) => Buffer.from(await win.webContents.executeJavaScript(`(async () => {
+    const image = new Image();
+    image.src = 'data:image/svg+xml;base64,${Buffer.from(artwork(size)).toString('base64')}';
+    image.width = image.height = ${size};
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: ${size}, height: ${size} });
+    canvas.getContext('2d').drawImage(image, 0, 0, ${size}, ${size});
+    return canvas.toDataURL('image/png').split(',')[1];
+  })()`), 'base64');
 
-function png(size) {
-  const rows = [];
-  for (let y = 0; y < size; y++) {
-    const row = Buffer.alloc(1 + size * 4);
-    rows.push(row);
-    for (let x = 0; x < size; x++) {
-      const nx = x / size;
-      const ny = y / size;
-      const inOuter = Math.hypot(Math.max(Math.abs(nx - 0.5) - 0.41, 0), Math.max(Math.abs(ny - 0.5) - 0.41, 0)) <= 0.09;
-      let white = false;
-      const stem = nx >= 0.27 && nx <= 0.39 && ny >= 0.22 && ny <= 0.79;
-      const bowlOuter = ((nx - 0.52) / 0.25) ** 2 + ((ny - 0.38) / 0.19) ** 2 <= 1;
-      const bowlInner = ((nx - 0.52) / 0.13) ** 2 + ((ny - 0.38) / 0.075) ** 2 <= 1;
-      white = stem || (bowlOuter && !bowlInner && nx >= 0.34);
-      const offset = 1 + x * 4;
-      if (inOuter) {
-        row[offset] = white ? 255 : 22;
-        row[offset + 1] = white ? 255 : 167;
-        row[offset + 2] = white ? 255 : 101;
-        row[offset + 3] = 255;
-      }
-    }
+  const images = new Map();
+  for (const size of [16, 20, 24, 32, 40, 48, 64, 128, 256, 512, 1024]) images.set(size, await render(size));
+  fs.writeFileSync(path.join(dir, 'icon.png'), images.get(1024));
+
+  const icoSizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
+  const header = Buffer.alloc(6 + icoSizes.length * 16);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(icoSizes.length, 4);
+  let offset = header.length;
+  icoSizes.forEach((size, i) => {
+    const at = 6 + i * 16;
+    header[at] = header[at + 1] = size === 256 ? 0 : size;
+    header.writeUInt16LE(1, at + 4);
+    header.writeUInt16LE(32, at + 6);
+    header.writeUInt32LE(images.get(size).length, at + 8);
+    header.writeUInt32LE(offset, at + 12);
+    offset += images.get(size).length;
+  });
+  fs.writeFileSync(path.join(dir, 'icon.ico'), Buffer.concat([header, ...icoSizes.map((size) => images.get(size))]));
+
+  const entries = [['ic07', 128], ['ic08', 256], ['ic09', 512], ['ic10', 1024]].map(([type, size]) => {
+    const head = Buffer.alloc(8);
+    head.write(type, 0, 'ascii');
+    head.writeUInt32BE(images.get(size).length + 8, 4);
+    return Buffer.concat([head, images.get(size)]);
+  });
+  const body = Buffer.concat(entries);
+  const head = Buffer.alloc(8);
+  head.write('icns', 0, 'ascii');
+  head.writeUInt32BE(body.length + 8, 4);
+  fs.writeFileSync(path.join(dir, 'icon.icns'), Buffer.concat([head, body]));
+
+  if (process.env.ICON_SHEET) {
+    const sheet = await win.webContents.executeJavaScript(`(async () => {
+      const list = ${JSON.stringify([...images].filter(([s]) => s <= 256).map(([s, b]) => [s, b.toString('base64')]))};
+      const c = Object.assign(document.createElement('canvas'), { width: 760, height: 560 }); const g = c.getContext('2d');
+      for (const [row, color] of [[0, '#1b1c1e'], [1, '#f3f3f5']]) { g.fillStyle = color; g.fillRect(0, row * 280, 760, 280); let x = 12;
+        for (const [s, b] of list) { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); g.drawImage(i, x, row * 280 + 12); x += s + 12; } }
+      return c.toDataURL().split(',')[1];
+    })()`);
+    fs.writeFileSync(process.env.ICON_SHEET, Buffer.from(sheet, 'base64'));
   }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(size, 0);
-  header.writeUInt32BE(size, 4);
-  header[8] = 8;
-  header[9] = 6;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', header),
-    chunk('IDAT', zlib.deflateSync(Buffer.concat(rows), { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-const iconSizes = [16, 32, 48, 64, 128, 256, 512, 1024];
-const images = new Map(iconSizes.map((size) => [size, png(size)]));
-fs.writeFileSync(path.join(outputDir, 'icon.png'), images.get(1024));
-
-const icoEntries = [16, 32, 48, 64, 128, 256].map((size) => {
-  const image = images.get(size);
-  return { size, image };
+  app.exit(0);
 });
-const icoHeader = Buffer.alloc(6);
-icoHeader.writeUInt16LE(0, 0);
-icoHeader.writeUInt16LE(1, 2);
-icoHeader.writeUInt16LE(icoEntries.length, 4);
-let icoOffset = 6 + icoEntries.length * 16;
-const icoDirectory = [];
-for (const entry of icoEntries) {
-  const record = Buffer.alloc(16);
-  record[0] = entry.size === 256 ? 0 : entry.size;
-  record[1] = record[0];
-  record.writeUInt16LE(0, 4);
-  record.writeUInt16LE(0, 6);
-  record.writeUInt32LE(entry.image.length, 8);
-  record.writeUInt32LE(icoOffset, 16 - 4);
-  icoOffset += entry.image.length;
-  icoDirectory.push(record);
-}
-fs.writeFileSync(path.join(outputDir, 'icon.ico'), Buffer.concat([icoHeader, ...icoDirectory, ...icoEntries.map((entry) => entry.image)]));
-
-const icnsEntries = [
-  ['ic07', 128],
-  ['ic08', 256],
-  ['ic09', 512],
-  ['ic10', 1024],
-].map(([type, size]) => chunk(type, images.get(size)));
-const icnsLength = 8 + icnsEntries.reduce((total, entry) => total + entry.length, 0);
-const icnsHeader = Buffer.alloc(8);
-icnsHeader.write('icns', 0, 'ascii');
-icnsHeader.writeUInt32BE(icnsLength, 4);
-fs.writeFileSync(path.join(outputDir, 'icon.icns'), Buffer.concat([icnsHeader, ...icnsEntries]));
-
-console.log('Generated LeafCraft icons in ' + outputDir);

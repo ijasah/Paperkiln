@@ -9,6 +9,7 @@ const fs = require('fs');
 const { spawn, execSync } = require('child_process');
 const { URL } = require('url');
 const AdmZip = require('adm-zip');
+const { setupUpdater } = require('./updater');
 
 if (process.platform === 'win32') app.setAppUserModelId('com.leafcraft.app');
 
@@ -23,6 +24,7 @@ process.on('unhandledRejection', (err) => {
 // Keep a global reference of the window object
 let mainWindow = null;
 let quitting = false;
+let installingUpdate = false;
 
 const CHROME = {
   light: { background: '#f8f8f9', symbol: '#4a4c52' },
@@ -67,7 +69,7 @@ function createWindow() {
   // Give the renderer a chance to write unsaved edits before the window goes away.
   let flushed = false;
   mainWindow.on('close', (event) => {
-    if (flushed || mainWindow.webContents.isCrashed() || mainWindow.webContents.isLoading()) return;
+    if (flushed || installingUpdate || mainWindow.webContents.isCrashed() || mainWindow.webContents.isLoading()) return;
     event.preventDefault();
     const win = mainWindow;
     let settled = false;
@@ -105,6 +107,7 @@ function createWindow() {
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   createWindow();
+  setupUpdater({ getWindow: () => mainWindow, beforeInstall: () => { installingUpdate = true; } });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

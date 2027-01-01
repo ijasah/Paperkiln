@@ -46,6 +46,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setWindowTheme: (theme) => ipcRenderer.invoke('window:theme', theme),
   flushed: (error) => ipcRenderer.send('app:flushed', error || null),
 
+  // --- Updates ---
+  updateState: () => ipcRenderer.invoke('update:get'),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateDownload: () => ipcRenderer.invoke('update:download'),
+  updateCancel: () => ipcRenderer.invoke('update:cancel'),
+  updateInstall: () => ipcRenderer.invoke('update:install'),
+
   // --- Shell ---
   openItem: (filePath) => ipcRenderer.invoke('shell:open-item', filePath),
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
@@ -78,7 +85,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // --- Events ---
   on: (channel, callback) => {
-    const validChannels = ['latex:progress', 'agent:progress', 'app:flush'];
+    const validChannels = ['latex:progress', 'agent:progress', 'app:flush', 'update:state'];
     if (validChannels.includes(channel)) {
       ipcRenderer.on(channel, (_, ...args) => callback(...args));
     }
