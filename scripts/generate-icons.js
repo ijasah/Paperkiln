@@ -7,10 +7,11 @@ const path = require('path');
 const dir = path.join(__dirname, '..', 'assets');
 const svg = fs.readFileSync(path.join(dir, 'icon.svg'), 'utf8');
 
-// Small sizes drop the side veins and thicken the middle one, so the leaf stays readable in the taskbar.
+// At taskbar sizes the door gets a little smaller and the fold a little bigger, so both stay crisp.
 function artwork(size) {
-  if (size > 40) return svg;
-  return svg.replace(/<g id="branches"[\s\S]*?<\/g>/, '').replace('stroke-width="68"', 'stroke-width="' + (size <= 20 ? 120 : 100) + '"');
+  if (size > 32) return svg;
+  return svg.replace('M184 44H642L920 322V908', 'M184 24H590L940 374V908').replace('M642 44L920 322H714A72 72 0 0 1 642 250Z', 'M590 24L940 374H660A70 70 0 0 1 590 304Z')
+    .replace('A80 80 0 0 1 184 44Z', 'A80 80 0 0 1 184 24Z').replace('A72 72 0 0 1 104 908V124', 'A72 72 0 0 1 84 908V124').replace('A72 72 0 0 1 848 980H720', 'A72 72 0 0 1 868 980H720').replace('980H176A', '980H156A').replace('V124A80 80', 'V124A100 100');
 }
 
 app.disableHardwareAcceleration();

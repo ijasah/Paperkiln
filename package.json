@@ -1,10 +1,10 @@
 {
-  "name": "leafcraft",
-  "productName": "LeafCraft",
-  "version": "1.2.0",
-  "description": "A polished, free, local-first desktop LaTeX editor",
+  "name": "paperkiln",
+  "productName": "Paperkiln",
+  "version": "1.3.0",
+  "description": "A free desktop LaTeX editor with an agent that fixes broken builds",
   "main": "electron-main.js",
-  "author": "LeafCraft",
+  "author": "Paperkiln",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -18,25 +18,31 @@
   },
   "build": {
     "appId": "com.leafcraft.app",
-    "productName": "LeafCraft",
+    "productName": "Paperkiln",
     "asar": true,
     "files": [
       "electron-main.js",
       "updater.js",
+      "migrate.js",
+      "workbench.js",
       "preload.js",
       "renderer/**/*",
       "templates/**/*",
       "assets/**/*",
       "package.json",
+      "LICENSE",
+      "THIRD-PARTY-NOTICES.txt",
       "!node_modules/pdfjs-dist/**",
       "!node_modules/canvas/**",
       "!node_modules/path2d-polyfill/**",
+      "!node_modules/katex/{src,contrib,types}/**",
+      "!node_modules/katex/dist/contrib/**",
       "!node_modules/monaco-editor/{dev,esm,min-maps}/**"
     ],
     "publish": {
       "provider": "github",
       "owner": "ijasah",
-      "repo": "LeafCraft"
+      "repo": "Paperkiln"
     },
     "directories": {
       "output": "release"
@@ -63,8 +69,8 @@
       "oneClick": false,
       "include": "scripts/installer.nsh",
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "LeafCraft",
-      "uninstallDisplayName": "LeafCraft",
+      "shortcutName": "Paperkiln",
+      "uninstallDisplayName": "Paperkiln",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
@@ -87,7 +93,7 @@
   },
   "keywords": [
     "latex",
-    "leafcraft",
+    "paperkiln",
     "electron",
     "pdf",
     "editor"
@@ -100,8 +106,12 @@
     "@fontsource-variable/google-sans-code": "^5.3.2",
     "@fontsource-variable/google-sans-flex": "^5.3.2",
     "adm-zip": "^0.6.1",
+    "dictionary-en": "^4.0.0",
+    "dictionary-en-gb": "^3.0.0",
     "electron-updater": "^6.8.11",
+    "katex": "^0.16.47",
     "monaco-editor": "^0.45.0",
+    "nspell": "^2.1.5",
     "pdfjs-dist": "^3.11.174"
   }
 }

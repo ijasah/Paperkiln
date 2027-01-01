@@ -1,5 +1,5 @@
 /**
- * LeafCraft - Updates
+ * Paperkiln - Updates
  * Looks for a newer GitHub release, downloads it when asked, and installs it.
  * The renderer draws whatever state this module sends over "update:state".
  */
@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { autoUpdater, CancellationToken } = require('electron-updater');
 
-const RELEASES = 'https://github.com/ijasah/LeafCraft/releases/latest';
+const RELEASES = 'https://github.com/ijasah/Paperkiln/releases/latest';
 const CHECK_EVERY = 4 * 60 * 60 * 1000;
 const RETRY_AFTER = 5 * 60 * 1000;
 

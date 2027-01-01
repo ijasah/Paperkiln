@@ -11,7 +11,7 @@
   const rgb = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(mix(v, b[i], t))).join(',') + ')';
 
   // Latest release. The links already point at the releases page if this fails.
-  fetch('https://api.github.com/repos/ijasah/LeafCraft/releases/latest').then((r) => (r.ok ? r.json() : Promise.reject())).then((release) => {
+  fetch('https://api.github.com/repos/ijasah/Paperkiln/releases/latest').then((r) => (r.ok ? r.json() : Promise.reject())).then((release) => {
     const asset = release.assets.find((a) => /-win-x64\.exe$/i.test(a.name));
     if (!asset) return;
     $$('[data-download]').forEach((a) => { a.href = asset.browser_download_url; });
@@ -37,8 +37,9 @@
   const nights = $$('[data-night]');
 
   // ---------------------------------------------------------------- opening
-  const INK = [12, 16, 13];
-  const COLORS = { t: [234, 240, 234], c: [130, 177, 255], g: [110, 124, 114] };
+  const INK = [13, 15, 21];
+  const COLORS = { t: [235, 237, 245], c: [139, 166, 255], g: [112, 119, 138] };
+  const EMBER = [255, 138, 53], PAPER = [243, 245, 249];
   // Each source token and the glyph indexes it becomes. No index means TeX consumes it.
   const SOURCE = [
     ['u', 't', 0], ['(', 't', 1], ['x', 't', 2], [',', 't', 3], ['t', 't', 4], [')', 't', 5], [' '], ['=', 't', 6], [' '],
@@ -50,8 +51,16 @@
   const glyphs = window.EQUATION.map((g) => ({ path: new Path2D(g.d), cx: g.x + (g.b[0] + g.b[2]) / 2, cy: g.y + (g.b[1] + g.b[3]) / 2, ox: (g.b[0] + g.b[2]) / 2, oy: (g.b[1] + g.b[3]) / 2, h: g.b[3] - g.b[1] }));
   const opening = $('.opening'), stage = $('.stage'), canvas = $('#type'), ctx = canvas.getContext('2d');
   const intro = $('.intro'), landing = $('.landing'), shot = new Image(), sheet = new Image();
-  if (motion) { shot.src = 'assets/split-dark.webp'; sheet.src = 'assets/page.webp'; shot.decode().catch(() => {}); sheet.decode().catch(() => {}); }
-  let edge = 0;
+  sheet.src = 'assets/page.webp';
+  if (motion) { shot.src = 'assets/split-dark.webp'; shot.decode().catch(() => {}); sheet.decode().catch(() => {}); }
+  // The kiln door: an arch standing on the bottom edge. It opens until it covers the whole screen.
+  let door = { r: 0, open: false };
+  const behindDoor = (x, y) => {
+    if (door.open) return true;
+    const dx = Math.abs(x - W / 2), cy = H - door.r;
+    return y > cy ? dx < door.r : dx * dx + (y - cy) * (y - cy) < door.r * door.r;
+  };
+  const doorPath = (c, x, base, r, legs = r) => { c.beginPath(); c.moveTo(x - r, base + 4); c.lineTo(x - r, base - legs); c.arc(x, base - legs, r, Math.PI, 0); c.lineTo(x + r, base + 4); c.closePath(); };
   let W = 0, H = 0, tokens = [], fontSize = 20, cam = {}, began = 0;
 
   function measureOpening() {
@@ -85,7 +94,7 @@
     const roof = clamp(H * 0.105, 76, 116) + landing.querySelector('h2').offsetHeight + clamp(H * 0.045, 20, 44);
     const s1 = Math.min((W * (wrap ? 0.94 : 0.86)) / 1280, (H - roof - 28) / 800);
     const endY = wrap ? landing.offsetHeight + 36 + 400 * s1 : roof + 400 * s1;
-    cam = { s0, s1, endY };
+    cam = { s0, s1, endY, door: Math.max(W / 2, (W * W / 4 + H * H) / (2 * H)) + 24 };
   }
 
   function drawOpening(p, now) {
@@ -106,26 +115,42 @@
 
     const typesetting = p < 0.47;
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#111512';
+    ctx.fillStyle = '#10131c';
     ctx.fillRect(0, 0, W, H);
+    const opened = span(p, 0.2, 0.39);
+    if (opened < 1) {
+      // Firelight on the floor, before the door opens and around it while it does.
+      const breath = Math.sin(now / 900) * 0.025 + Math.sin(now / 370) * 0.012;
+      const heatUp = mix(0.3, 0.75, span(p, 0.03, 0.24)) + breath, reach = Math.max(W * 0.42, H * 0.5) * mix(0.9, 1.35, span(p, 0.03, 0.3));
+      ctx.save();
+      ctx.translate(W / 2, H);
+      ctx.scale(1, 0.62);
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, reach);
+      glow.addColorStop(0, 'rgba(255,150,70,' + heatUp + ')');
+      glow.addColorStop(0.35, 'rgba(240,92,34,' + heatUp * 0.42 + ')');
+      glow.addColorStop(1, 'rgba(240,92,34,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(-reach, -reach, reach * 2, reach);
+      ctx.restore();
+    }
     if (typesetting && p < 0.4) drawTokens(p, now, ox, oy, s, false);
 
-    // Paper is drawn across from the left, just behind the glyphs as they settle.
-    edge = span(p, 0.215, 0.39) * (W + 30);
-    if (edge <= 0) return;
+    door = { r: Math.pow(opened, 1.35) * cam.door, open: opened >= 1 };
+    if (!opened) return;
     ctx.save();
     ctx.globalAlpha = 1;
-    if (edge < W + 30) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 34; }
-    ctx.fillStyle = '#f2f5f0';
-    ctx.fillRect(-40, 0, edge + 40, H);
+    if (door.open) { ctx.beginPath(); ctx.rect(0, 0, W, H); } else doorPath(ctx, W / 2, H, door.r);
+    if (!door.open) { ctx.shadowColor = 'rgb(255,120,40)'; ctx.shadowBlur = 70; }
+    // Straight out of the fire the sheet is still glowing; it cools to paper white as the door opens.
+    ctx.fillStyle = rgb([255, 190, 104], PAPER, smooth(span(opened, 0.12, 0.8)));
+    ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.beginPath();
-    ctx.rect(0, 0, edge, H);
+    if (!door.open) { ctx.lineWidth = 3; ctx.strokeStyle = rgb(EMBER, [255, 214, 150], 0.4); ctx.stroke(); }
     ctx.clip();
     ctx.imageSmoothingQuality = 'high';
     if (sheetAlpha > 0 && sheet.complete && sheet.naturalWidth) {
       ctx.globalAlpha = sheetAlpha;
-      ctx.shadowColor = 'rgba(10,30,18,0.16)';
+      ctx.shadowColor = 'rgba(12,20,48,0.16)';
       ctx.shadowBlur = 22;
       const bottom = mix(674.6, 669, shotAlpha);
       ctx.drawImage(sheet, 0, 0, sheet.naturalWidth, sheet.naturalHeight * bottom / 674.6, ox + 777 * s, oy + 102 * s, 477 * s, bottom * s);
@@ -139,7 +164,7 @@
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 10 * s);
       if (shotAlpha === 1) {
-        ctx.shadowColor = 'rgba(10,30,18,0.34)';
+        ctx.shadowColor = 'rgba(12,20,48,0.34)';
         ctx.shadowBlur = 60;
         ctx.shadowOffsetY = 22;
         ctx.fillStyle = '#111213';
@@ -180,7 +205,11 @@
       const x = mix(t.x, gx, e), y = mix(t.y, gy, e) - Math.sin(e * Math.PI) * (26 + (t.n % 4) * 16);
       const scale = mix(fontSize * 0.055, s * PT, e);
       const swap = smooth(span(e, 0.3, 0.62));
-      const color = onPaper ? rgb(INK, INK, 0) : rgb(COLORS[t.kind], COLORS[t.kind], 0);
+      // Each character glows while it is being fired, and cools into ink.
+      const heat = Math.pow(Math.sin(e * Math.PI), 0.8);
+      const color = rgb(onPaper ? INK : COLORS[t.kind], onPaper ? [214, 78, 16] : [255, 170, 92], heat);
+      ctx.shadowColor = 'rgba(255,110,30,' + (onPaper ? 0 : heat) + ')';
+      ctx.shadowBlur = onPaper ? 0 : 26 * heat;
       ctx.fillStyle = color;
       if (swap < 1) {
         ctx.save();
@@ -200,9 +229,11 @@
         ctx.restore();
       }
     }
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
     if (!onPaper && p < 0.06 && caret && (typed < tokens.length || now % 1100 < 600)) {
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#46c883';
+      ctx.fillStyle = '#ff9a4d';
       ctx.fillRect(caret.x + (caret.text.length / 2) * fontSize * 0.6 + 3, caret.y - fontSize * 0.62, 2, fontSize * 1.2);
     }
   }
@@ -235,14 +266,14 @@
   }
 
   // ---------------------------------------------------------------- templates, themes, contents
-  const leaves = $('.leaves'), cards = $$('.leaves li'), rows = $$('.toc .row');
-  function drawLeaves() {
-    const r = leaves.getBoundingClientRect();
+  const sheets = $('.sheets'), cards = $$('.sheets li'), rows = $$('.toc .row');
+  function drawSheets() {
+    const r = sheets.getBoundingClientRect();
     if (r.top > innerHeight * 1.3 || r.bottom < -100) return;
     const t = inOut(span(innerHeight - r.top, innerHeight * 0.02, innerHeight * 0.62));
-    const home = cards[0].offsetParent === leaves ? 0 : leaves.offsetLeft;
+    const home = cards[0].offsetParent === sheets ? 0 : sheets.offsetLeft;
     cards.forEach((card, i) => {
-      const dx = leaves.offsetWidth / 2 - (card.offsetLeft - home + card.offsetWidth / 2);
+      const dx = sheets.offsetWidth / 2 - (card.offsetLeft - home + card.offsetWidth / 2);
       const dy = -card.offsetTop + cards[0].offsetTop;
       const lag = 1 - t;
       card.style.transform = lag ? 'translate3d(' + dx * lag + 'px,' + (dy * lag + 50 * lag) + 'px,0) rotate(' + (i - 2.5) * 7 * lag + 'deg)' : 'none';
@@ -265,38 +296,41 @@
     });
   }
 
-  // ---------------------------------------------------------------- heat equation, drawn from the formula on the page
-  const heat = $('#heat'), hx = heat.getContext('2d'), download = $('.download');
-  const B = [1, 0.15, 0.62, -0.3, 0.42, 0.2, -0.28];
-  function drawHeat(now) {
+  // ---------------------------------------------------------------- closing: the finished page comes out of the kiln
+  const kiln = $('#kiln'), kx = kiln.getContext('2d'), download = $('.download');
+  function drawKiln(now) {
     const r = download.getBoundingClientRect();
     if (r.top > innerHeight || r.bottom < 0) return;
-    const w = heat.clientWidth, h = heat.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-    if (heat.width !== Math.round(w * dpr) || heat.height !== Math.round(h * dpr)) { heat.width = Math.round(w * dpr); heat.height = Math.round(h * dpr); }
-    hx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    hx.clearRect(0, 0, w, h);
-    const t = motion ? span(innerHeight - r.top, innerHeight * 0.15, r.height) : 0.35;
-    // Beside the heading on wide screens, in the gap below the buttons on narrow ones.
-    const wide = w >= 900, left = wide ? w * 0.6 : 0, room = w - left;
-    const base = $('.needs').offsetTop - (wide ? 130 : 42), amp = wide ? Math.min(h * 0.3, 300) : 34, gap = wide ? 7 : 2;
-    for (let c = 0; c < 16; c++) {
-      const time = Math.pow(c / 15, 1.6) * 0.5 + t * 0.34;
-      hx.beginPath();
-      for (let i = 0; i <= 160; i++) {
-        const x = (i / 160) * Math.PI;
-        let u = 0;
-        for (let n = 1; n <= B.length; n++) u += B[n - 1] * Math.exp(-0.9 * n * n * time) * Math.sin(n * x + (motion ? Math.sin(now / 2600 + n) * 0.05 * Math.sin(x) : 0));
-        const px = left + (i / 160) * room, py = base - u * amp + c * gap;
-        if (i) hx.lineTo(px, py); else hx.moveTo(px, py);
-      }
-      const ink = hx.createLinearGradient(left, 0, w, 0);
-      ink.addColorStop(0, 'rgba(70,200,131,0)');
-      ink.addColorStop(0.3, 'rgba(70,200,131,' + (0.4 - c * 0.018) + ')');
-      ink.addColorStop(1, 'rgba(70,200,131,' + (0.4 - c * 0.018) + ')');
-      hx.strokeStyle = ink;
-      hx.lineWidth = 1.2;
-      hx.stroke();
-    }
+    const w = kiln.clientWidth, h = kiln.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (kiln.width !== Math.round(w * dpr) || kiln.height !== Math.round(h * dpr)) { kiln.width = Math.round(w * dpr); kiln.height = Math.round(h * dpr); }
+    kx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    kx.clearRect(0, 0, w, h);
+    const t = motion ? smooth(span(innerHeight - r.top, innerHeight * 0.3, Math.min(r.height, innerHeight) * 0.98)) : 1;
+    const wide = w >= 900, needs = $('.needs').offsetTop;
+    const size = wide ? Math.min(w * 0.165, 250) : Math.min(w * 0.27, 120);
+    const x = wide ? w * 0.79 : w / 2, base = needs - (wide ? 64 : 48), legs = size * 1.15;
+    const flicker = motion ? Math.sin(now / 900) * 12 + Math.sin(now / 370) * 6 : 0;
+    const fire = kx.createRadialGradient(x, base, 0, x, base, size + legs);
+    fire.addColorStop(0, '#ffe2a3');
+    fire.addColorStop(0.45, '#ffa449');
+    fire.addColorStop(1, '#f4581c');
+    kx.save();
+    kx.shadowColor = 'rgba(255,112,34,0.55)';
+    kx.shadowBlur = ((wide ? 110 : 60) + flicker) * dpr;
+    kx.fillStyle = fire;
+    doorPath(kx, x, base - 4, size, legs);
+    kx.fill();
+    kx.restore();
+    if (!sheet.complete || !sheet.naturalWidth) return;
+    const pw = size * 1.34, ph = pw * sheet.naturalHeight / sheet.naturalWidth;
+    kx.save();
+    doorPath(kx, x, base - 4, size, legs);
+    kx.clip();
+    kx.shadowColor = 'rgba(150,40,0,0.45)';
+    kx.shadowBlur = 40 * dpr;
+    kx.imageSmoothingQuality = 'high';
+    kx.drawImage(sheet, x - pw / 2, base - mix(size * 0.1, size * 1.62, t), pw, ph);
+    kx.restore();
   }
 
   const navParts = $$('.nav > *').map((el) => ({ el, at: 0 }));
@@ -306,7 +340,7 @@
     const dark = nights.some((n) => { const r = n.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
     nav.classList.toggle('bar', !inOpening || shown > 0.4);
     nav.classList.toggle('bar-night', !inOpening && dark);
-    navParts.forEach((n) => n.el.classList.toggle('on-night', inOpening ? edge < n.at : dark));
+    navParts.forEach((n) => n.el.classList.toggle('on-night', inOpening ? !behindDoor(n.at, 32) : dark));
   }
 
   let shown = 0;
@@ -315,10 +349,11 @@
   if (!motion) {
     setCut(50);
     paintNav();
-    drawHeat(0);
+    sheet.addEventListener('load', () => drawKiln(0));
+    drawKiln(0);
     addEventListener('scroll', paintNav, { passive: true });
-    addEventListener('resize', () => drawHeat(0));
-    new IntersectionObserver(() => drawHeat(0)).observe(download);
+    addEventListener('resize', () => drawKiln(0));
+    new IntersectionObserver(() => drawKiln(0)).observe(download);
     return;
   }
 
@@ -327,10 +362,10 @@
     shown = Math.abs(goal - shown) < 0.0003 ? goal : mix(shown, goal, 0.14);
     if (opening.getBoundingClientRect().bottom > 0) drawOpening(shown, now);
     drawAgent();
-    drawLeaves();
+    drawSheets();
     drawThemes();
     drawRows();
-    drawHeat(now);
+    drawKiln(now);
     paintNav();
     requestAnimationFrame(frame);
   }

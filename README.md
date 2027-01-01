@@ -1,24 +1,41 @@
-# LeafCraft
+<img src="assets/icon.svg" width="88" alt="">
 
-A polished, free, local-first **Electron-based LaTeX editor** that runs entirely on your machine.
+# Paperkiln
+
+**The LaTeX editor with an agent that fixes broken builds.** The agent reads the error, edits the file, and compiles again to check. Paperkiln is free and open source, and builds your PDF with MiKTeX or TeX Live on your own computer.
+
+[Download for Windows](https://github.com/ijasah/Paperkiln/releases/latest) · [Website](https://ijasah.github.io/Paperkiln/)
+
+> Paperkiln was called LeafCraft before version 1.3. Installed copies upgrade in place and keep their settings.
 
 ## Features
 
-- **Monaco Editor** (VS Code engine) with file tabs, LaTeX syntax highlighting, autocomplete, multi-cursor, and bracket matching
-- **Command palette** (`Ctrl+P`) to jump to any file or run any command
-- **PDF.js preview** with live compilation, zoom, and side-by-side view
-- **Local LaTeX compilation** via pdfLaTeX / XeLaTeX / LuaLaTeX (no server, no internet needed)
-- **Error log parsing** — click errors to jump to the source line
-- **Project file tree** — create, open, rename, delete files and folders
-- **Auto-save** (20s, and when you switch projects or quit) + manual save (`Ctrl+S`)
-- **Dark / Light themes**
-- **Build log panel** with error counts
-- **LeafCraft Agent** — streaming project chat that edits files, compiles, reads LaTeX errors and fixes them until the build passes, with line-level diffs and one-click revert
-- **Auto-compile on save** (optional, in the app menu)
-- **Download compiled PDF**
-- **Model picker in chat** — search every model your provider offers, filter to free ones, and switch at any time
-- **Sample LaTeX template** included
-- **One-click updates** — the installed Windows app checks GitHub for a newer release, then downloads and installs it when you click **Upgrade** and reopens your project
+**The agent**
+
+- Edits files, compiles, reads the LaTeX errors and fixes them until the build passes. Every change comes with a diff and a **Revert** button.
+- Works on a selection: improve the writing, correct the grammar, make it shorter, or ask anything (`Ctrl+K`).
+- Uses the provider and model you choose, including local ones.
+
+**Writing**
+
+- Monaco editor (the VS Code engine) with highlighting, folding, multi-cursor and completion for commands, labels, citations and files
+- Math preview above the formula you are typing, including your own macros
+- Spell check in American or British English that skips commands and math. Right-click a word for corrections.
+- Add a reference from a DOI, an arXiv link or a title. The entry goes into your `.bib` file and `\cite` into your text.
+- Hover a `\cite` or `\ref` to see what it points to, and `Ctrl`+click to go there
+- Search and replace across the project, with regular expressions
+- File history on your own disk, with compare and restore
+- Word count, outline, command palette, autosave, dark and light themes
+
+**Building and the PDF**
+
+- pdfLaTeX, XeLaTeX and LuaLaTeX with your own TeX installation, and optional building as you type
+- Jump from the source to the PDF and back (SyncTeX)
+- Errors link to their line. Common ones, such as a missing package or a mistyped command, have a one-click fix.
+- Find in the PDF, zoom, and present slides full screen
+- 18 templates: papers for IEEE, ACM, Elsevier, Springer and APS, theses, reports, books, homework, exams, slides, posters, letters and CVs
+- Import and export projects as ZIP
+- One-click updates on Windows
 
 ## Getting Started
 
@@ -34,9 +51,9 @@ Make sure `pdflatex` (or `xelatex`/`lualatex`) is available in your system `PATH
 
 The Windows installer has a **You need these** step. If MiKTeX (or TeX Live) or gnuplot is missing, it offers to download and install it with WinGet; untick anything you don't want. In-app upgrades never install anything else.
 
-On first launch, LeafCraft checks for LaTeX and gnuplot. If either is missing, a setup assistant opens with the correct installation option for your platform. On Windows, **Install with WinGet** uses the verified official package IDs `MiKTeX.MiKTeX` and `gnuplot.gnuplot`; macOS and Linux open the official download pages. Return to LeafCraft and click **Check again** after installation. LeafCraft never runs a third-party installer silently or modifies the system without the user's approval.
+On first launch, Paperkiln checks for LaTeX and gnuplot. If either is missing, a setup assistant opens with the correct installation option for your platform. On Windows, **Install with WinGet** uses the verified official package IDs `MiKTeX.MiKTeX` and `gnuplot.gnuplot`; macOS and Linux open the official download pages. Return to Paperkiln and click **Check again** after installation. Paperkiln never runs a third-party installer silently or modifies the system without the user's approval.
 
-**Optional but recommended — gnuplot:** documents that use pgfplots' `\addplot gnuplot {...}` need the [gnuplot](https://gnuplot.info) program (free & open source). Overleaf ships gnuplot preinstalled on its compile servers, so documents exported from Overleaf that use it compile there without any setup — locally, install it once:
+**Optional but recommended — gnuplot:** documents that use pgfplots' `\addplot gnuplot {...}` need the [gnuplot](https://gnuplot.info) program (free & open source). On your own computer, install it once:
 
 - **Windows:** [gp604-win64-clang.exe](https://sourceforge.net/projects/gnuplot/files/gnuplot/6.0.4/gp604-win64-clang.exe/download) (default install path is fine)
 - **macOS:** `brew install gnuplot`
@@ -48,7 +65,7 @@ The app detects gnuplot automatically (including non-PATH installs under `Progra
 
 ```bash
 # Clone or copy this folder, then:
-cd leafcraft
+cd Paperkiln
 npm install
 npm start
 ```
@@ -68,7 +85,7 @@ npx electron .
 
 ### 4. Configure the Agent
 
-Open a project folder first, then open the agent with `Ctrl+Shift+A` or the chat button in the top bar. If no project is open, the agent panel provides an **Open project** button. Click the gear in the agent header to configure the provider directly inside LeafCraft:
+Open a project folder first, then open the agent with `Ctrl+Shift+A` or the chat button in the top bar. If no project is open, the agent panel provides an **Open project** button. Click the gear in the agent header to configure the provider directly inside Paperkiln:
 
 - **Provider**: pick a preset (OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Ollama, LM Studio) or **Other**.
 - **API key**: stored separately for each provider. Local providers need none.
@@ -81,10 +98,10 @@ For OpenRouter, use a base URL such as `https://openrouter.ai/api/v1`, a model a
 The API key is encrypted with Electron's secure storage and is never returned to the renderer. Environment variables remain supported for headless or preconfigured launches:
 
 ```powershell
-$env:LEAFCRAFT_AGENT_API_KEY = "your-api-key"
-$env:LEAFCRAFT_AGENT_MODEL = "your-model"
+$env:PAPERKILN_AGENT_API_KEY = "your-api-key"
+$env:PAPERKILN_AGENT_MODEL = "your-model"
 # Optional for compatible providers:
-$env:LEAFCRAFT_AGENT_BASE_URL = "https://api.openai.com/v1"
+$env:PAPERKILN_AGENT_BASE_URL = "https://api.openai.com/v1"
 npm start
 ```
 
@@ -92,7 +109,7 @@ The agent is restricted to the active project directory. Its tools are `list_fil
 
 Builds run inside the app and return structured errors to the model, so a failed build is fixed and recompiled automatically (up to 5 builds per request). Any edit that is not followed by a compile is verified with an automatic build. Each reply shows its actions, a line-level diff per file with **Open** and **Revert**, and a **Stop** button cancels a run. **Fix with agent** appears in the build log whenever a compile fails.
 
-LeafCraft currently uses a native OpenAI-compatible tool loop in the Electron main process rather than the Deep Agents SDK. It follows the same core boundaries: explicit workspace tools, project-root path containment, bounded tool turns, and a compile tool that hands control back to the local LaTeX pipeline. This keeps the app local-first and avoids adding a cloud agent runtime dependency.
+Paperkiln currently uses a native OpenAI-compatible tool loop in the Electron main process rather than the Deep Agents SDK. It follows the same core boundaries: explicit workspace tools, project-root path containment, bounded tool turns, and a compile tool that hands control back to the local LaTeX pipeline. This keeps the app local-first and avoids adding a cloud agent runtime dependency.
 
 ## Keyboard Shortcuts
 
@@ -101,34 +118,46 @@ LeafCraft currently uses a native OpenAI-compatible tool loop in the Electron ma
 | `Ctrl+Enter` | Recompile |
 | `Ctrl+P` | Go to file or command |
 | `Ctrl+W` | Close tab |
+| `Ctrl+Shift+F` | Search and replace in project |
+| `Ctrl+F` | Find in the file, or in the PDF when it has focus |
+| `Ctrl+Alt+J` | Show the cursor position in the PDF |
+| Double-click the PDF | Go to the source of that spot (`Ctrl`+click in PDF view) |
+| `Ctrl+.` | Suggest fixes for a typo or an error |
+| `Ctrl+K` | Ask the agent about the selection |
+| `F5` | Present full screen |
 | `Ctrl+J` | Show or hide build log |
 | `Ctrl+Shift+P` | Show or hide PDF |
 | `Ctrl+B` / `Ctrl+I` | Bold / italic |
 | `Ctrl+S` | Save current file |
 | `Ctrl+O` | Open project folder |
-| `Ctrl+Shift+A` | Open LeafCraft Agent |
+| `Ctrl+Shift+A` | Open Paperkiln Agent |
 | `Ctrl+scroll` | Zoom the PDF |
 
 ## Project Structure
 
 ```
-overleaf-electron/
+paperkiln/
 ├── electron-main.js      # Main process (IPC, compilation, file system)
+├── updater.js            # Checks for and installs new versions
+├── migrate.js            # Brings settings over from LeafCraft
+├── workbench.js          # PDF sync, file history, spelling, reference lookup
 ├── preload.js            # Secure context bridge (contextBridge)
 ├── package.json          # App manifest & scripts
 ├── renderer/
 │   ├── index.html        # UI layout
 │   ├── main.js           # Renderer logic (editor, file tree, compile, preview)
+│   ├── tools.js          # Writing tools (find, search, math preview, fixes, presenting)
+│   ├── templates.js      # Project templates
 │   └── styles.css        # Custom styles
-└── templates/
-    └── article.tex       # Sample LaTeX template
+├── scripts/              # Icons and the Windows installer
+└── docs/                 # Project page
 ```
 
 ## How It Works
 
 - **Main process** (`electron-main.js`) exposes safe APIs via `contextBridge` and `ipcMain`. It handles LaTeX compilation using Node `child_process` to spawn `pdflatex`/`xelatex`/`lualatex` locally.
 - **Renderer** (`renderer/main.js`) initializes Monaco Editor, renders the project file tree, manages tabs, talks to PDF.js for preview rendering, and parses compile logs for errors.
-- **No cloud, no account, no tracking.** Everything is stored locally on your disk.
+- **No Paperkiln server, account or tracking.** Projects stay on your disk. File history is kept in the app's data folder, up to 80 versions per file. The app contacts GitHub to check for updates, your chosen provider when you use the agent, and doi.org, arXiv or Crossref when you look up a reference.
 
 ## Building for Distribution
 
@@ -141,14 +170,12 @@ npm run dist:mac   # macOS DMG + ZIP
 npm run dist:linux # Linux AppImage + DEB
 ```
 
-The recommended release process is to push a version tag, for example `v1.0.1`. The GitHub Actions workflow in `.github/workflows/release.yml` builds on native Windows, macOS, and Linux runners, uploads the artifacts, and publishes them to a GitHub Release. Native runners are important for reliable installers and future code signing/notarization.
+Every push to `main` that changes the app runs `.github/workflows/release.yml`, which builds the Windows installer and ZIP and publishes them as a new GitHub Release.
 
 The generated installers are currently unsigned. For production distribution, add an Apple Developer certificate and notarization secrets for macOS, and an Authenticode certificate for Windows. These can be added to the workflow without changing the app code.
 
 ## License
 
-MIT
+[MIT](LICENSE). Bundled software keeps its own licenses, listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
----
-
-*LeafCraft — LaTeX, free forever, on your computer.*
+Paperkiln is not affiliated with or endorsed by Overleaf.

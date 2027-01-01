@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3ecb82"/><stop offset="1" stop-color="#087040"/></linearGradient></defs>
-  <path fill="url(#g)" d="M118 62H508A454 454 0 0 1 962 516V906A56 56 0 0 1 906 962H516A454 454 0 0 1 62 508V118A56 56 0 0 1 118 62Z"/>
-  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
-    <path id="vein" stroke-width="68" d="M322 322L800 800"/>
-    <g id="branches" stroke-width="56"><path d="M478 478V300"/><path d="M478 478H300"/><path d="M650 650V424"/><path d="M650 650H424"/></g>
-  </g>
+  <defs>
+    <linearGradient id="glaze" gradientUnits="userSpaceOnUse" x1="180" y1="60" x2="860" y2="980"><stop offset="0" stop-color="#4f72f6"/><stop offset="1" stop-color="#1a3096"/></linearGradient>
+    <linearGradient id="fold-light" gradientUnits="userSpaceOnUse" x1="640" y1="330" x2="790" y2="170"><stop offset="0" stop-color="#8ea6ff"/><stop offset="1" stop-color="#d3dcff"/></linearGradient>
+    <radialGradient id="fire" gradientUnits="userSpaceOnUse" cx="512" cy="980" r="500"><stop offset="0" stop-color="#ffe2a3"/><stop offset="0.45" stop-color="#ffa449"/><stop offset="1" stop-color="#f4581c"/></radialGradient>
+  </defs>
+  <path fill="url(#glaze)" d="M184 44H642L920 322V908A72 72 0 0 1 848 980H720V704A208 208 0 0 0 304 704V980H176A72 72 0 0 1 104 908V124A80 80 0 0 1 184 44Z"/>
+  <path fill="url(#fire)" d="M302 980V704A210 210 0 0 1 722 704V980Z"/>
+  <path id="fold" fill="url(#fold-light)" d="M642 44L920 322H714A72 72 0 0 1 642 250Z"/>
 </svg>

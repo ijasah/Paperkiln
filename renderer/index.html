@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-eval'; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: blob:; connect-src 'self' file: blob: data:; worker-src 'self' file: blob: data:" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeafCraft</title>
+  <title>Paperkiln</title>
   <link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans-flex/index.css" />
   <link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans-code/index.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../node_modules/katex/dist/katex.min.css" />
   <script src="pdf.min.js"></script>
+  <script src="../node_modules/katex/dist/katex.min.js"></script><!-- before Monaco's loader, which would claim it as a module -->
   <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
 </head>
 <body class="theme-light">
@@ -44,6 +46,9 @@
     <symbol id="i-table" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M4 14.5h16M12 5v14"/></symbol>
     <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4zM9 10h6"/></symbol>
     <symbol id="i-layout" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M9.5 10v9"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><path d="M4 6h16M4 11h6M4 16h5M15.500 18a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM21 20l-3-3"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></symbol>
+    <symbol id="i-present" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol>
   </svg>
 
@@ -59,7 +64,7 @@
     <header id="topbar">
       <div class="tb-group">
         <button id="btn-collapse-sidebar" type="button" class="icon-btn" title="Files (Ctrl+Shift+E)" aria-label="Show or hide files"><svg aria-hidden="true"><use href="#i-sidebar"/></svg></button>
-        <button id="btn-project" type="button" class="project-btn" title="Project menu"><span id="project-title">LeafCraft</span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+        <button id="btn-project" type="button" class="project-btn" title="Project menu"><span id="project-title">Paperkiln</span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
       </div>
       <div id="view-switch" class="seg" role="group" aria-label="Layout"><button type="button" data-view="editor">Editor</button><button type="button" data-view="split">Split</button><button type="button" data-view="pdf">PDF</button></div>
       <div class="tb-group tb-right">
@@ -78,14 +83,22 @@
     <div id="workspace">
       <aside id="sidebar" aria-label="Project files">
         <div class="side-header">
-          <span class="side-title">Files</span>
+          <span id="side-title" class="side-title">Files</span>
           <div class="side-actions">
+            <button id="btn-project-search" type="button" class="icon-btn small" title="Search and replace in project (Ctrl+Shift+F)" aria-label="Search and replace in project"><svg aria-hidden="true"><use href="#i-find"/></svg></button>
             <button id="btn-filter" type="button" class="icon-btn small" title="Filter files" aria-label="Filter files" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
             <button id="btn-new-file" type="button" class="icon-btn small" title="New file" aria-label="New file"><svg aria-hidden="true"><use href="#i-file-plus"/></svg></button>
             <button id="btn-new-folder" type="button" class="icon-btn small" title="New folder" aria-label="New folder"><svg aria-hidden="true"><use href="#i-folder-plus"/></svg></button>
           </div>
         </div>
         <div id="side-search" class="side-search hidden"><input id="file-search" type="text" placeholder="Filter files" aria-label="Filter files" spellcheck="false" /></div>
+        <div id="search-panel" class="search-panel hidden">
+          <div class="ps-field"><input id="ps-query" type="text" placeholder="Search" aria-label="Search in project" spellcheck="false" />
+            <div class="ps-options"><button type="button" data-option="case" aria-pressed="false" title="Match case" aria-label="Match case">Aa</button><button type="button" data-option="word" aria-pressed="false" title="Whole word" aria-label="Whole word"><u>ab</u></button><button type="button" data-option="regex" aria-pressed="false" title="Regular expression" aria-label="Regular expression">.*</button></div></div>
+          <div class="ps-field"><input id="ps-replace" type="text" placeholder="Replace with" aria-label="Replace with" spellcheck="false" /><button id="ps-replace-all" type="button" class="btn-secondary compact" title="Replace every result. The old versions stay in File history." disabled>Replace all</button></div>
+          <div id="ps-status" class="ps-status" role="status"></div>
+          <div id="ps-results" class="ps-results"></div>
+        </div>
         <div id="file-tree" class="file-tree"><div class="tree-empty">Open a project to see its files.</div></div>
         <section id="outline-section" class="outline-section">
           <button id="btn-outline" type="button" class="outline-header" aria-expanded="true"><svg class="chev" aria-hidden="true"><use href="#i-right"/></svg><span class="side-title">Outline</span></button>
@@ -155,6 +168,9 @@
                 <span class="page-total">of <span id="page-total">0</span></span>
               </div>
               <div class="pt-group">
+                <button id="btn-sync" type="button" class="icon-btn small" title="Show cursor position in PDF (Ctrl+Alt+J). Double-click the PDF to go back to the source." aria-label="Show cursor position in PDF"><svg aria-hidden="true"><use href="#i-sync"/></svg></button>
+                <button id="btn-pdf-find" type="button" class="icon-btn small" title="Find in PDF (Ctrl+F)" aria-label="Find in PDF"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+                <span class="et-sep"></span>
                 <button id="btn-zoom-out" type="button" class="icon-btn small" title="Zoom out" aria-label="Zoom out"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
                 <select id="zoom-select" class="ghost-select" title="Zoom" aria-label="Zoom">
                   <option value="fit-width">Fit width</option>
@@ -169,8 +185,16 @@
                 </select>
                 <button id="btn-zoom-in" type="button" class="icon-btn small" title="Zoom in" aria-label="Zoom in"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
                 <span class="et-sep"></span>
+                <button id="btn-present" type="button" class="icon-btn small" title="Present full screen (F5)" aria-label="Present full screen"><svg aria-hidden="true"><use href="#i-present"/></svg></button>
                 <button id="btn-download-pdf" type="button" class="icon-btn small" title="Save PDF as…" aria-label="Save PDF as…" disabled><svg aria-hidden="true"><use href="#i-download"/></svg></button>
               </div>
+            </div>
+            <div id="pdf-find" class="pdf-find hidden" role="search">
+              <input id="find-input" type="text" placeholder="Find in PDF" aria-label="Find in PDF" spellcheck="false" />
+              <span id="find-count" role="status"></span>
+              <button id="btn-find-prev" type="button" class="icon-btn small" title="Previous (Shift+Enter)" aria-label="Previous result"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+              <button id="btn-find-next" type="button" class="icon-btn small" title="Next (Enter)" aria-label="Next result"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+              <button id="btn-find-close" type="button" class="icon-btn small" title="Close (Esc)" aria-label="Close search"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div id="preview-container" tabindex="0">
               <div id="preview-placeholder">
@@ -208,7 +232,7 @@
               <span id="warning-badge" class="chip warn hidden"></span>
               <svg aria-hidden="true"><use href="#i-up"/></svg>
             </button>
-            <div class="log-right"><span id="cursor-pos"></span><button id="status-compiler" type="button" class="status-btn" title="Change compiler">pdfLaTeX</button></div>
+            <div class="log-right"><span id="word-count"></span><span id="cursor-pos"></span><button id="status-compiler" type="button" class="status-btn" title="Change compiler">pdfLaTeX</button></div>
           </div>
         </div>
       </main>
@@ -300,7 +324,7 @@
   <div id="dependency-overlay" class="overlay hidden">
     <div class="modal wide">
       <h3>Set up LaTeX</h3>
-      <p class="modal-help">LeafCraft compiles on your computer, so it needs a LaTeX distribution. gnuplot is only needed for documents with gnuplot plots.</p>
+      <p class="modal-help">Paperkiln compiles on your computer, so it needs a LaTeX distribution. gnuplot is only needed for documents with gnuplot plots.</p>
       <div class="dependency-list">
         <div class="dependency-row">
           <div><strong>LaTeX distribution</strong><small id="dependency-latex-detail">Checking…</small></div>
@@ -326,13 +350,37 @@
   <div id="template-overlay" class="overlay hidden">
     <div class="modal wide template-modal">
       <h3>New project from template</h3>
-      <p class="modal-help">Choose a starting point, like on Overleaf. You can edit everything afterwards.</p>
+      <p class="modal-help">Choose a starting point. You can edit everything afterwards.</p>
       <div id="template-grid" class="template-grid"></div>
       <div class="modal-actions">
         <button id="btn-template-cancel" type="button" class="btn-secondary">Cancel</button>
       </div>
     </div>
   </div>
+
+  <div id="ref-overlay" class="overlay hidden">
+    <div class="modal wide" role="dialog" aria-labelledby="ref-title">
+      <h3 id="ref-title">Add a reference</h3>
+      <p class="modal-help">Paste a DOI or an arXiv link, or type a title. Your search goes to doi.org, arXiv or Crossref.</p>
+      <form id="ref-form" class="ref-form">
+        <input id="ref-query" class="field" type="text" placeholder="10.1038/nature14539" aria-label="DOI, arXiv ID or title" spellcheck="false" autocomplete="off" />
+        <button id="btn-ref-search" type="submit" class="btn-primary">Search</button>
+      </form>
+      <div id="ref-status" class="settings-status" role="status"></div>
+      <div id="ref-results" class="ref-results"></div>
+      <div class="modal-actions"><button id="btn-ref-close" type="button" class="btn-secondary">Close</button></div>
+    </div>
+  </div>
+
+  <div id="history-overlay" class="overlay hidden">
+    <div class="modal history-modal" role="dialog" aria-labelledby="history-title">
+      <h3>History of <span id="history-title"></span></h3>
+      <div class="history-body"><div id="history-list" class="history-list"></div><div id="history-diff" class="history-diff"></div></div>
+      <div class="modal-actions"><p id="history-note" class="history-note"></p><button id="btn-history-close" type="button" class="btn-secondary">Close</button><button id="btn-history-restore" type="button" class="btn-primary">Restore this version</button></div>
+    </div>
+  </div>
+
+  <div id="present" class="present hidden" tabindex="-1" role="dialog" aria-label="Presentation"></div>
 
   <div id="modal-overlay" class="overlay hidden">
     <div class="modal">
@@ -360,6 +408,8 @@
 
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
+  <script src="templates.js"></script>
+  <script src="tools.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

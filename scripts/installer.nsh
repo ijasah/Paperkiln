@@ -1,5 +1,5 @@
 ; Adds a "You need these" page to the Windows installer.
-; It lists the programs LeafCraft depends on, and installs the missing ones with WinGet when they
+; It lists the programs Paperkiln depends on, and installs the missing ones with WinGet when they
 ; are ticked. Silent installs and in-app upgrades skip it, so they never install anything else.
 
 !ifndef BUILD_UNINSTALLER
@@ -86,18 +86,18 @@
       Abort
     ${EndIf}
 
-    !insertmacro MUI_HEADER_TEXT "You need these" "LeafCraft uses them to turn your LaTeX into a PDF."
+    !insertmacro MUI_HEADER_TEXT "You need these" "Paperkiln uses them to turn your LaTeX into a PDF."
     nsDialogs::Create 1018
     Pop $0
     CreateFont $R9 "$(^Font)" "$(^FontSize)" 700
 
-    !insertmacro dependencyRow $latexBox $hasLatex "MiKTeX" "Makes the PDF. LeafCraft can't build a document without MiKTeX or TeX Live." 2 15
+    !insertmacro dependencyRow $latexBox $hasLatex "MiKTeX" "Makes the PDF. Paperkiln can't build a document without MiKTeX or TeX Live." 2 15
     !insertmacro dependencyRow $gnuplotBox $hasGnuplot "gnuplot" "Draws plots in documents that use gnuplot. You can leave it out if yours don't." 42 55
 
     ${If} $wingetExe == ""
-      ${NSD_CreateLabel} 0 88u 100% 36u "This PC doesn't have WinGet, so Setup can't install them for you. After LeafCraft opens, it shows you where to get them."
+      ${NSD_CreateLabel} 0 88u 100% 36u "This PC doesn't have WinGet, so Setup can't install them for you. After Paperkiln opens, it shows you where to get them."
     ${Else}
-      ${NSD_CreateLabel} 0 88u 100% 44u "Setup downloads the ticked programs with WinGet and installs them along with LeafCraft. By continuing, you accept their own licenses. This can take several minutes, and Windows may ask for your permission."
+      ${NSD_CreateLabel} 0 88u 100% 44u "Setup downloads the ticked programs with WinGet and installs them along with Paperkiln. By continuing, you accept their own licenses. This can take several minutes, and Windows may ask for your permission."
     ${EndIf}
     Pop $0
     nsDialogs::Show
@@ -168,7 +168,7 @@
       ${EndIf}
     ${EndIf}
     ${If} $missingNames != ""
-      MessageBox MB_OK|MB_ICONINFORMATION "LeafCraft is installed, but $missingNames could not be installed.$\r$\n$\r$\nOpen LeafCraft and choose Check LaTeX setup from the project menu to try again."
+      MessageBox MB_OK|MB_ICONINFORMATION "Paperkiln is installed, but $missingNames could not be installed.$\r$\n$\r$\nOpen Paperkiln and choose Check LaTeX setup from the project menu to try again."
     ${EndIf}
   ${EndIf}
 !macroend

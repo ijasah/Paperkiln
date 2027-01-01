@@ -8,13 +8,15 @@
   const HIDDEN_SUFFIX = ['.aux', '.log', '.out', '.toc', '.fls', '.fdb_latexmk', '.bbl', '.blg', '.lof', '.lot', '.bcf', '.run.xml', '.synctex.gz', '.nav', '.snm', '.vrb', '.idx', '.ind', '.ilg', '.ptc', '.gnuplot', '.xdv'];
   const HEADINGS = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph'];
 
+  const emptyIndex = () => ({ labels: new Set(), cites: new Map(), macros: new Set(), macroDefs: {}, labelAt: new Map(), citeAt: new Map(), texFiles: [], imageFiles: [] });
+
   const state = {
     projectRoot: null,
     mainFile: null,
     activePath: null,
     files: new Map(), // path -> { content, model, dirty }
     allFiles: [],
-    index: { labels: new Set(), cites: new Map(), macros: new Set(), texFiles: [], imageFiles: [] },
+    index: emptyIndex(),
     expanded: new Set(),
     editor: null,
     editorType: null,
@@ -636,7 +638,7 @@
       const success = result && result.success;
       return {
         content: success ? 'I compiled the current project and updated the PDF preview.' : 'The build failed. I displayed the compiler errors in the build log.',
-        activities: [{ type: 'compile', label: 'Compile project', detail: 'Local LeafCraft action' }, { type: success ? 'result-ok' : 'result-error', label: success ? 'Build succeeded' : 'Build failed', detail: success ? 'PDF updated' : ((result && result.firstError && result.firstError.message) || 'See the build log for details') }],
+        activities: [{ type: 'compile', label: 'Compile project', detail: 'Local Paperkiln action' }, { type: success ? 'result-ok' : 'result-error', label: success ? 'Build succeeded' : 'Build failed', detail: success ? 'PDF updated' : ((result && result.firstError && result.firstError.message) || 'See the build log for details') }],
         changes: [],
         lastCompile: result,
         build: result ? { success: result.success, cancelled: result.cancelled } : null,
@@ -644,7 +646,7 @@
     }
     if (normalized.includes('inspect this project') || normalized.includes('what the main document is')) {
       const files = state.allFiles.slice(0, 20).map((file) => file.rel).join('\n');
-      return { content: 'Main document: ' + (state.mainFile || 'not detected') + '\n\nProject files:\n' + (files || 'No indexed files yet.'), activities: [{ type: 'tool', label: 'Inspect project', detail: 'Local LeafCraft action' }], changes: [] };
+      return { content: 'Main document: ' + (state.mainFile || 'not detected') + '\n\nProject files:\n' + (files || 'No indexed files yet.'), activities: [{ type: 'tool', label: 'Inspect project', detail: 'Local Paperkiln action' }], changes: [] };
     }
     return false;
   }
@@ -880,25 +882,25 @@
         ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => ['editorBracketHighlight.foreground' + n, '#' + [c.brace, c.command, c.env][n % 3]])),
       },
     });
-    define('leafcraft-light', 'vs', {
-      bg: '#ffffff', fg: '#1c1d1f', gutter: '#b6b8bd', line: '#f6f6f7', accent: '#0a7a41', selection: '#cdebd9', widget: '#ffffff', border: '#cfd1d6',
+    define('paperkiln-light', 'vs', {
+      bg: '#ffffff', fg: '#1c1d1f', gutter: '#b6b8bd', line: '#f6f6f7', accent: '#2b50c8', selection: '#d3ddfb', widget: '#ffffff', border: '#cfd1d6',
       comment: '6f7c75', command: '1f5fbf', control: '9333a8', env: 'a14a00', math: '0a7a41', mathCommand: '0b6e6e', brace: '6a776f',
     });
-    define('leafcraft-dark', 'vs-dark', {
-      bg: '#161719', fg: '#e3e4e6', gutter: '#55585e', line: '#1d1e21', accent: '#46c883', selection: '#28523b', widget: '#222326', border: '#36383d',
+    define('paperkiln-dark', 'vs-dark', {
+      bg: '#161719', fg: '#e3e4e6', gutter: '#55585e', line: '#1d1e21', accent: '#8ba6ff', selection: '#2d3f78', widget: '#222326', border: '#36383d',
       comment: '83918a', command: '82b1ff', control: 'd6a0ec', env: 'f0b072', math: '6fd89e', mathCommand: '7fd6d0', brace: '9aa8a0',
     });
   }
 
   function createEditor(monaco) {
     state.editor = monaco.editor.create($('editor-container'), {
-      theme: state.dark ? 'leafcraft-dark' : 'leafcraft-light', automaticLayout: true,
+      theme: state.dark ? 'paperkiln-dark' : 'paperkiln-light', automaticLayout: true,
       fontFamily: "'Google Sans Code Variable', 'Cascadia Code', Consolas, monospace", fontSize: 13.5, lineHeight: 23, fontLigatures: false, model: null, lineNumbersMinChars: 4, lineDecorationsWidth: 14, overviewRulerLanes: 0, hideCursorInOverviewRuler: true, scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false }, renderLineHighlightOnlyWhenFocus: true, occurrencesHighlight: 'off',
       padding: { top: 14, bottom: 40 }, minimap: { enabled: false }, wordWrap: 'on', scrollBeyondLastLine: false,
       quickSuggestions: { other: true, comments: false, strings: true }, suggestOnTriggerCharacters: true, tabCompletion: 'on',
       snippetSuggestions: 'inline', bracketPairColorization: { enabled: true }, guides: { bracketPairs: false, indentation: false },
       smoothScrolling: true, cursorBlinking: 'smooth', renderWhitespace: 'selection', folding: true, stickyScroll: { enabled: false },
-      readOnly: true,
+      readOnly: true, lightbulb: { enabled: 'off' },
     });
     state.editorType = 'monaco';
 
@@ -968,6 +970,7 @@
     if (!file) return;
     if (!file.dirty) { file.dirty = true; renderTabs(); }
     refreshOutline();
+    if (state.autoCompile && /\.(tex|bib|sty|cls|tikz)$/i.test(state.activePath)) scheduleAutoCompile();
   }
 
   // ---------------------------------------------------------------------------
@@ -1063,7 +1066,7 @@
     clearTimeout(state.autoCompileTimer);
     state.autoCompileTimer = setTimeout(function fire() {
       if (state.isCompiling || state.agentBusy) { state.autoCompileTimer = setTimeout(fire, 2000); return; }
-      compile().catch((error) => showError('Auto-compile failed', error));
+      compile(true).catch((error) => showError('Auto-compile failed', error));
     }, 1500);
   }
 
@@ -1199,12 +1202,34 @@
     }
   }
 
+  const lineAt = (text, at) => { let n = 1; for (let i = text.indexOf('\n'); i >= 0 && i < at; i = text.indexOf('\n', i + 1)) n++; return n; };
+
+  // The document's own commands, so the math preview can draw them.
+  function macroDefinitions(text) {
+    const defs = {};
+    const group = (at) => { // the {...} that starts at or after `at`
+      const start = text.indexOf('{', at);
+      if (start < 0 || text.slice(at, start).trim()) return null;
+      for (let i = start, depth = 0; i < text.length; i++) {
+        if (text[i] === '\\') i++;
+        else if (text[i] === '{') depth++;
+        else if (text[i] === '}' && --depth === 0) return text.slice(start + 1, i);
+      }
+      return null;
+    };
+    for (const m of text.matchAll(/^[^%\n]*?\\(newcommand|renewcommand|providecommand|DeclareMathOperator)(\*?)\s*\{?(\\[a-zA-Z]+)\}?\s*(?:\[\d\])?/gm)) {
+      const body = group(m.index + m[0].length);
+      if (body !== null && body.length < 400) defs[m[3]] = m[1] === 'DeclareMathOperator' ? '\\operatorname' + m[2] + '{' + body + '}' : body;
+    }
+    return defs;
+  }
+
   async function buildIndex() {
     if (!state.projectRoot) return;
     const files = [];
     await walk(state.projectRoot, 0, files);
     state.allFiles = files;
-    const index = { labels: new Set(), cites: new Map(), macros: new Set(), texFiles: [], imageFiles: [] };
+    const index = emptyIndex();
     const root = state.projectRoot;
     await Promise.all(files.map(async (f) => {
       const ext = extOf(f.name);
@@ -1215,9 +1240,21 @@
       try { text = state.files.has(f.path) ? fileText(f.path) : (await api().readFile(f.path)).content; } catch (_) { return; }
       if (text.length > 3000000) return;
       if (ext === 'bib') {
-        for (const m of text.matchAll(/@(\w+)\s*\{\s*([^,\s]+)\s*,/g)) if (m[1].toLowerCase() !== 'comment') index.cites.set(m[2], m[1] + ' · ' + f.name);
+        for (const m of text.matchAll(/@(\w+)\s*\{\s*([^,\s]+)\s*,/g)) {
+          if (m[1].toLowerCase() === 'comment') continue;
+          const entry = text.slice(m.index, m.index + 4000).split(/\n\s*@/)[0];
+          const field = (name) => ((entry.match(new RegExp('\\b' + name + '\\s*=\\s*(?:\\{((?:[^{}]|\\{[^{}]*\\})*)\\}|"([^"]*)"|(\\w+))', 'i')) || []).slice(1).find(Boolean) || '').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+          const title = field('title');
+          index.cites.set(m[2], title || m[1] + ' · ' + f.name);
+          index.citeAt.set(m[2], { path: f.path, line: lineAt(text, m.index), title, author: field('author').replace(/ and /g, '; '), year: field('year') || field('date').slice(0, 4) });
+        }
       } else {
-        for (const m of text.matchAll(/\\label\{([^}]+)\}/g)) index.labels.add(m[1]);
+        for (const m of text.matchAll(/\\label\{([^}]+)\}/g)) {
+          const line = lineAt(text, m.index);
+          index.labels.add(m[1]);
+          index.labelAt.set(m[1], { path: f.path, line, text: text.split('\n').slice(Math.max(0, line - 2), line + 3).join('\n') });
+        }
+        Object.assign(index.macroDefs, macroDefinitions(text));
         for (const m of text.matchAll(/\\(?:newcommand|renewcommand|providecommand|DeclareMathOperator)\*?\s*\{?\\([a-zA-Z]+)/g)) index.macros.add(m[1]);
       }
     }));
@@ -1305,15 +1342,17 @@
       ...(state.projectRoot ? [
         { label: 'Export project ZIP\u2026', action: exportZip },
         '-',
+        { label: 'Add a reference\u2026', action: tools.openReferences },
+        { label: 'File history\u2026', action: tools.openHistory },
         { label: 'Save', kbd: 'Ctrl+S', action: () => saveFile(state.activePath) },
-        { label: 'Auto-compile on save', check: state.autoCompile, action: () => { state.autoCompile = !state.autoCompile; localStorage.setItem('autoCompile', state.autoCompile ? '1' : '0'); } },
+        { label: 'Build as you type', check: state.autoCompile, action: () => { state.autoCompile = !state.autoCompile; localStorage.setItem('autoCompile', state.autoCompile ? '1' : '0'); if (state.autoCompile) scheduleAutoCompile(); else clearTimeout(state.autoCompileTimer); } },
         ...(state.pdfDoc ? [
           { label: 'Save PDF as\u2026', action: () => $('btn-download-pdf').click() },
           { label: 'Open PDF in default viewer', action: () => api().openItem(state.pdfPath) },
         ] : []),
       ] : []),
       '-',
-      ...(state.projectRoot ? [{ label: 'Formatting toolbar', check: !document.body.classList.contains('hide-format'), action: () => setFormatBar(document.body.classList.contains('hide-format')) }] : []),
+      ...(state.projectRoot ? [{ label: 'Formatting toolbar', check: !document.body.classList.contains('hide-format'), action: () => setFormatBar(document.body.classList.contains('hide-format')) }, ...tools.settings()] : []),
       { label: state.dark ? 'Use light theme' : 'Use dark theme', action: () => { state.dark = !state.dark; applyTheme(); } },
       { label: 'Agent provider settings', action: openAgentSettings },
       { label: 'Check LaTeX setup', action: async () => { await checkDependencies(false); $('dependency-overlay').classList.remove('hidden'); } },
@@ -1349,6 +1388,7 @@
     const commands = appMenuItems().filter((item) => item !== '-');
     if (state.projectRoot) {
       commands.unshift(
+        ...tools.commands(),
         { label: 'Recompile', kbd: 'Ctrl+Enter', action: compile },
         { label: 'Refresh files', action: async () => { await renderTree(); await buildIndex(); } },
         { label: 'New file', action: () => createItem('file') },
@@ -1424,12 +1464,12 @@
 
 
   // ---------------------------------------------------------------------------
-  // Project templates (like Overleaf's "New project" gallery)
+  // Project templates (the New project gallery)
   // ---------------------------------------------------------------------------
   const TEMPLATES = [
     {
       id: 'blank', name: 'Blank document', folder: 'untitled-document',
-      description: 'An empty article — start from scratch.',
+      description: 'An empty page with the usual packages.',
       files: { 'main.tex': '\\documentclass[11pt]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usepackage[margin=1in]{geometry}\n\n\\title{Untitled document}\n\\author{}\n\\date{\\today}\n\n\\begin{document}\n\n\\maketitle\n\n\\end{document}\n' },
     },
     {
@@ -1475,14 +1515,16 @@
 
   function renderTemplateGrid() {
     const grid = $('template-grid');
-    grid.replaceChildren(...TEMPLATES.map((tpl) => {
+    const groups = ['Start', 'Papers', 'Theses, reports and books', 'Teaching', 'Talks and posters', 'Letters and CVs'];
+    const order = TEMPLATES.concat(window.EXTRA_TEMPLATES || []).map((tpl) => ({ ...tpl, group: tpl.group || { blank: 'Start', article: 'Start', ieee: 'Papers', report: groups[2], book: groups[2], beamer: groups[4], resume: groups[5] }[tpl.id] }));
+    grid.replaceChildren(...groups.flatMap((group) => [Object.assign(document.createElement('h4'), { textContent: group }), ...order.filter((tpl) => tpl.group === group).map((tpl) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'template-card';
       card.innerHTML = '<strong>' + escapeHtml(tpl.name) + '</strong><span>' + escapeHtml(tpl.description) + '</span>';
       card.onclick = () => chooseTemplate(tpl).catch((error) => showError('Could not create the project', error));
       return card;
-    }));
+    })]));
   }
 
   function openTemplatePicker() {
@@ -1546,6 +1588,8 @@
     state.allFiles = [];
     state.lastIssues = [];
     state.expanded.clear();
+    tools.closeSearch();
+    tools.closeFind();
     closePdf();
     clearLog();
     setCompileStatus('');
@@ -1554,7 +1598,7 @@
     fitPanels(); // a project is now open: re-run the view logic, which treats "no project" specially
     $('file-search').value = '';
     $('project-title').textContent = baseName(root);
-    document.title = baseName(root) + ' - LeafCraft';
+    document.title = baseName(root) + ' - Paperkiln';
     showEmptyEditor();
     renderTabs();
     rememberProject(root);
@@ -1787,11 +1831,13 @@
         textLayer.className = 'textLayer';
         textLayer.addEventListener('mousedown', () => textLayer.classList.add('selecting'));
         el.appendChild(textLayer);
-        el._textTask = pdfjsLib.renderTextLayer({ textContentSource: await page.getTextContent(), container: textLayer, viewport: cssViewport, textDivs: [] });
+        const textDivs = [];
+        el._textTask = pdfjsLib.renderTextLayer({ textContentSource: await page.getTextContent(), container: textLayer, viewport: cssViewport, textDivs });
         await el._textTask.promise;
         const end = document.createElement('div');
         end.className = 'endOfContent';
         textLayer.appendChild(end);
+        if (renderId === state.pdfRenderId && el._visible) tools.pageRendered(el, textDivs);
         const annotations = await page.getAnnotations({ intent: 'display' });
         if (renderId === state.pdfRenderId && el._visible) el.appendChild(buildLinkLayer(annotations, cssViewport));
       } catch (error) {
@@ -1810,7 +1856,8 @@
   function releasePdfPage(el) {
     if (el._renderTask) { el._retry = true; el._renderTask.cancel(); }
     if (el._textTask) { try { el._textTask.cancel(); } catch (_) { /* already finished */ } el._textTask = null; }
-    el.querySelectorAll('canvas, .textLayer, .link-layer').forEach((node) => {
+    el._textDivs = null;
+    el.querySelectorAll('canvas, .textLayer, .link-layer, .find-layer').forEach((node) => {
       if (node.tagName === 'CANVAS') { node.width = 0; node.height = 0; }
       node.remove();
     });
@@ -1946,6 +1993,7 @@
       $('btn-download-pdf').disabled = false;
       await renderPdf(true);
       if (old) old.destroy().catch(() => {});
+      tools.pdfLoaded();
       if (loadId === state.pdfLoadId) log('PDF ready: ' + doc.numPages + ' page' + (doc.numPages === 1 ? '' : 's'), 'success');
     } catch (error) {
       if (loadId === state.pdfLoadId && !isCancellation(error)) showPdfProblem(error);
@@ -1997,8 +2045,10 @@
 
   async function resolveIssuePath(file) {
     if (!file) return state.mainFile ? await api().pathJoin(state.projectRoot, state.mainFile) : null;
-    if (/^[A-Za-z]:[\\/]/.test(file)) return file;
-    return api().pathJoin(state.projectRoot, file.replace(/^\.[\\/]/, ''));
+    // TeX mixes slashes, so settle on the spelling the open tabs use: two names for one file would mean two copies of it.
+    const full = await api().pathResolve(/^([A-Za-z]:)?[\\/]/.test(file) ? file : await api().pathJoin(state.projectRoot, file.replace(/^\.[\\/]/, '')));
+    const same = (p) => norm(p).toLowerCase() === norm(full).toLowerCase();
+    return [...state.files.keys()].find(same) || (state.allFiles.find((f) => same(f.path)) || {}).path || full;
   }
 
   async function applyMarkers(issues) {
@@ -2009,10 +2059,13 @@
       const path = await resolveIssuePath(issue.file);
       const file = path && state.files.get(path);
       if (!file || !file.model || issue.line > file.model.getLineCount()) continue;
+      // Underline just the command when TeX names it, not the whole line.
+      const named = (issue.message.match(/^Undefined command (\\[a-zA-Z@]+)/) || [])[1];
+      const at = named ? file.model.getLineContent(issue.line).search(new RegExp('\\' + named + '(?![a-zA-Z@])')) : -1;
       const existing = window.monaco.editor.getModelMarkers({ resource: file.model.uri, owner: 'latex' });
       window.monaco.editor.setModelMarkers(file.model, 'latex', existing.concat([{
         severity: issue.kind === 'error' ? window.monaco.MarkerSeverity.Error : window.monaco.MarkerSeverity.Warning,
-        message: issue.message, startLineNumber: issue.line, startColumn: 1, endLineNumber: issue.line, endColumn: file.model.getLineMaxColumn(issue.line),
+        message: issue.message, startLineNumber: issue.line, startColumn: at < 0 ? file.model.getLineFirstNonWhitespaceColumn(issue.line) || 1 : at + 1, endLineNumber: issue.line, endColumn: at < 0 ? file.model.getLineMaxColumn(issue.line) : at + 1 + named.length,
       }]));
     }
   }
@@ -2028,8 +2081,9 @@
     setLogSummary(errors ? 'error' : warnings ? 'warn' : 'ok', errors ? 'Build failed' : warnings ? 'Built with warnings' : 'Build succeeded');
     if (!errors && state.logAuto) { state.logAuto = false; setLogOpen(false); }
     if (!issues.length) { target.innerHTML = '<div class="log-empty">No errors or warnings.</div>'; return; }
-    if (errors) { if (!$('log-panel').classList.contains('open')) state.logAuto = true; showLogTab('issues'); }
+    if (errors && !state.quietBuild) { if (!$('log-panel').classList.contains('open')) state.logAuto = true; showLogTab('issues'); }
     target.innerHTML = '';
+    $('log-scroll').scrollTop = 0;
     [...issues].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'error' ? -1 : 1)).forEach((issue) => {
       const el = document.createElement('button');
       el.type = 'button';
@@ -2037,7 +2091,7 @@
       el.innerHTML = '<span class="log-dot ' + (issue.kind === 'error' ? 'error' : 'warn') + '" title="' + issue.kind + '"></span><span class="issue-msg">' + escapeHtml(issue.message) + '</span><span class="issue-loc">' +
         escapeHtml([issue.file ? baseName(issue.file) : '', issue.line ? 'line ' + issue.line : ''].filter(Boolean).join(', ')) + '</span>';
       el.onclick = async () => { const p = await resolveIssuePath(issue.file); if (p) openFile(p, issue.line); };
-      target.appendChild(el);
+      target.appendChild(tools.decorateIssue(el, issue));
     });
   }
 
@@ -2089,8 +2143,11 @@
     }
   }
 
-  async function compile() {
+  // `quiet` builds run while the user is typing, so they never open the log.
+  async function compile(quiet) {
     if (state.isCompiling) return;
+    state.quietBuild = quiet === true;
+    clearTimeout(state.autoCompileTimer);
     if (!state.projectRoot) { toast('Open a project first.'); return; }
     if (!state.mainFile && state.activePath) state.mainFile = relPath(state.activePath);
     if (!state.mainFile) { toast('Open a .tex file first.'); return; }
@@ -2144,7 +2201,7 @@
     document.body.classList.toggle('theme-light', !state.dark);
     localStorage.setItem('theme', state.dark ? 'dark' : 'light');
     api().setWindowTheme(state.dark ? 'dark' : 'light').catch(() => {});
-    if (state.editorType === 'monaco') window.monaco.editor.setTheme(state.dark ? 'leafcraft-dark' : 'leafcraft-light');
+    if (state.editorType === 'monaco') window.monaco.editor.setTheme(state.dark ? 'paperkiln-dark' : 'paperkiln-light');
   }
 
   // Layout: one pane at a time for focused reading or writing, or both side by side.
@@ -2378,7 +2435,7 @@
       }
       if (e.key !== 'Escape') return;
       if (!$('model-picker').classList.contains('hidden')) { closeModelPicker(); $('agent-input').focus(); return; }
-      const layer = ['context-menu', 'error-overlay', 'palette-overlay', 'modal-overlay', 'agent-settings-overlay', 'dependency-overlay'].find((id) => !$(id).classList.contains('hidden'));
+      const layer = ['context-menu', 'error-overlay', 'palette-overlay', 'modal-overlay', ...tools.overlays, 'template-overlay', 'agent-settings-overlay', 'dependency-overlay'].find((id) => !$(id).classList.contains('hidden'));
       if (layer) { $(layer).classList.add('hidden'); return; }
       if (document.activeElement === document.body || $('log-panel').contains(document.activeElement)) setLogOpen(false);
     });
@@ -2491,10 +2548,10 @@
     const downloading = s.status === 'downloading';
     const percent = Math.floor(s.percent || 0);
     const text = {
-      available: ['LeafCraft ' + s.version + ' is available', 'You have ' + s.current + (s.size ? '. The download is ' + megabytes(s.size) + ' MB.' : '.'), 'Update'],
-      downloading: ['Downloading LeafCraft ' + s.version, megabytes(s.transferred) + ' of ' + megabytes(s.total) + ' MB. You can keep working.', percent + '%'],
-      ready: ['LeafCraft ' + s.version + ' is ready', update.postponed ? 'It installs when you close LeafCraft, or you can restart now.' : update.waiting ? 'Restarting once the current ' + (state.agentBusy ? 'agent task' : 'build') + ' finishes.' : 'Saving your work and restarting in ' + update.seconds + '\u2026', 'Restart to update'],
-      installing: ['Installing LeafCraft ' + s.version, 'LeafCraft closes now and opens again by itself.', 'Installing'],
+      available: ['Paperkiln ' + s.version + ' is available', 'You have ' + s.current + (s.size ? '. The download is ' + megabytes(s.size) + ' MB.' : '.'), 'Update'],
+      downloading: ['Downloading Paperkiln ' + s.version, megabytes(s.transferred) + ' of ' + megabytes(s.total) + ' MB. You can keep working.', percent + '%'],
+      ready: ['Paperkiln ' + s.version + ' is ready', update.postponed ? 'It installs when you close Paperkiln, or you can restart now.' : update.waiting ? 'Restarting once the current ' + (state.agentBusy ? 'agent task' : 'build') + ' finishes.' : 'Saving your work and restarting in ' + update.seconds + '\u2026', 'Restart to update'],
+      installing: ['Installing Paperkiln ' + s.version, 'Paperkiln closes now and opens again by itself.', 'Installing'],
       error: ['The update didn\u2019t go through', (s.error || 'The download stopped.') + ' You still have ' + s.current + '.', 'Update'],
     }[s.status];
     $('update-title').textContent = text[0];
@@ -2578,7 +2635,7 @@
       if (file && await api().exists(file)) await openFile(file);
     }
     const { current } = await api().updateState();
-    if (current !== from) toast('LeafCraft is now version ' + current + '.');
+    if (current !== from) toast('Paperkiln is now version ' + current + '.');
   }
 
   function setupUpdates() {
@@ -2608,6 +2665,11 @@
   // ---------------------------------------------------------------------------
   // Boot
   // ---------------------------------------------------------------------------
+  const tools = window.createTools({
+    $, state, api, escapeHtml, icon, toast, showError, errorText, baseName, extOf, relPath, debounce, TEXT_EXT, fileText, openFile, saveFile, compile, setView, goToPage,
+    buildIndex, renderTree, insertSnippet, openPrompt, showMenu, toggleAgent, toggleSidebar, submitAgentPrompt, resolveIssuePath, commandNames: COMMANDS.map(([name]) => name), environmentNames: ENVIRONMENTS,
+  });
+
   async function init() {
     try {
       initPdfWorker();
@@ -2621,11 +2683,13 @@
       }
       setSplash(45, 'Loading editor…');
       await initMonaco();
+      tools.setupEditor();
       $('editor-loading').classList.add('hidden');
       applyTheme();
       setSplash(80, 'Preparing workspace…');
       setupSplit();
       setupEvents();
+      tools.setupEvents();
       setCompiler(state.compiler);
       updateAgentContext();
       setView(state.view);

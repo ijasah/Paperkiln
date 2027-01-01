@@ -1,5 +1,5 @@
 /**
- * LeafCraft - Preload Script
+ * Paperkiln - Preload Script
  * Secure context bridge between main process and renderer.
  */
 
@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   readFile: (filePath) => ipcRenderer.invoke('fs:read-file', filePath),
   readPdf: (filePath) => ipcRenderer.invoke('fs:read-pdf', filePath),
   trashPath: (targetPath) => ipcRenderer.invoke('fs:trash', targetPath),
-  writeFile: ({ filePath, content }) => ipcRenderer.invoke('fs:write-file', { filePath, content }),
+  writeFile: ({ filePath, content, label }) => ipcRenderer.invoke('fs:write-file', { filePath, content, label }),
   createFile: ({ filePath, content }) => ipcRenderer.invoke('fs:create-file', { filePath, content }),
   deletePath: (targetPath) => ipcRenderer.invoke('fs:delete', { targetPath }),
   renamePath: (oldPath, newPath) => ipcRenderer.invoke('fs:rename', { oldPath, newPath }),
@@ -40,6 +40,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   agentListModels: (options) => ipcRenderer.invoke('agent:list-models', options),
   agentSetModel: (model) => ipcRenderer.invoke('agent:set-model', model),
   agentCancel: (runId) => ipcRenderer.invoke('agent:cancel', runId),
+
+  // --- Writing tools ---
+  sourceToPdf: (options) => ipcRenderer.invoke('sync:to-pdf', options),
+  pdfToSource: (options) => ipcRenderer.invoke('sync:to-source', options),
+  historyList: (filePath) => ipcRenderer.invoke('history:list', filePath),
+  historyRead: (filePath, id) => ipcRenderer.invoke('history:read', { filePath, id }),
+  historyAdd: (filePath, content, label) => ipcRenderer.invoke('history:add', { filePath, content, label }),
+  spellCheck: (words, lang) => ipcRenderer.invoke('spell:check', { words, lang }),
+  spellSuggest: (word, lang) => ipcRenderer.invoke('spell:suggest', { word, lang }),
+  spellLearn: (word) => ipcRenderer.invoke('spell:learn', word),
+  lookupReference: (query) => ipcRenderer.invoke('refs:lookup', query),
 
   // --- App ---
   quit: () => ipcRenderer.invoke('app:quit'),

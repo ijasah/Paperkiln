@@ -1,5 +1,5 @@
 /**
- * LeafCraft - Main Process
+ * Paperkiln - Main Process
  * Handles window lifecycle, file system, LaTeX compilation, and IPC.
  */
 
@@ -10,8 +10,12 @@ const { spawn, execSync } = require('child_process');
 const { URL } = require('url');
 const AdmZip = require('adm-zip');
 const { setupUpdater } = require('./updater');
+const { setupWorkbench } = require('./workbench');
 
+// The app used to be called LeafCraft. Its installer id stays the same so those installs upgrade in place.
 if (process.platform === 'win32') app.setAppUserModelId('com.leafcraft.app');
+require('./migrate').bringOldSettings();
+const env = (name) => process.env['PAPERKILN_' + name] || process.env['LEAFCRAFT_' + name];
 
 // Crash diagnostics
 process.on('uncaughtException', (err) => {
@@ -30,6 +34,7 @@ const CHROME = {
   light: { background: '#f8f8f9', symbol: '#4a4c52' },
   dark: { background: '#1b1c1e', symbol: '#b4b6bb' },
 };
+const { history: fileHistory } = setupWorkbench({ app, ipcMain, findLatexBinary });
 const isWebLink = (url) => /^(https?:|mailto:)/i.test(String(url || ''));
 
 function createWindow() {
@@ -316,9 +321,10 @@ ipcMain.handle('window:theme', (_, theme) => {
   if (process.platform !== 'darwin' && mainWindow.setTitleBarOverlay) mainWindow.setTitleBarOverlay({ color: chrome.background, symbolColor: chrome.symbol, height: 46 });
 });
 
-ipcMain.handle('fs:write-file', async (_, { filePath, content }) => {
+ipcMain.handle('fs:write-file', async (_, { filePath, content, label }) => {
   const dir = path.dirname(filePath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fileHistory.beforeWrite(filePath, content, label);
   fs.writeFileSync(filePath, content, 'utf8');
   return { success: true };
 });
@@ -374,7 +380,7 @@ ipcMain.handle('fs:extract-zip', async (_, { zipPath, destDir }) => {
 });
 
 // ---------------------------------------------------------------------------
-// IPC: LeafCraft Agent
+// IPC: Paperkiln Agent
 // ---------------------------------------------------------------------------
 
 function agentPath(root, requested) {
@@ -498,20 +504,20 @@ function writeAgentFile(config) {
 
 function agentProvider() {
   const saved = readAgentFile();
-  const baseUrl = saved.baseUrl || process.env.LEAFCRAFT_AGENT_BASE_URL || DEFAULT_BASE_URL;
+  const baseUrl = saved.baseUrl || env('AGENT_BASE_URL') || DEFAULT_BASE_URL;
   const encrypted = saved.keys[originOf(baseUrl)];
   let savedKey = '';
   if (encrypted) {
     try { if (safeStorage.isEncryptionAvailable()) savedKey = safeStorage.decryptString(Buffer.from(encrypted, 'base64')); } catch (_) { /* key from another user profile */ }
   }
-  const envKey = process.env.LEAFCRAFT_AGENT_API_KEY || process.env.OPENAI_API_KEY || '';
+  const envKey = env('AGENT_API_KEY') || process.env.OPENAI_API_KEY || '';
   const local = isLocalProvider(baseUrl);
   return {
     apiKey: savedKey || envKey,
     keyStored: Boolean(savedKey),
     configured: Boolean(savedKey || envKey || local),
     source: savedKey ? 'saved' : envKey ? 'environment' : local ? 'local' : 'none',
-    model: saved.model || process.env.LEAFCRAFT_AGENT_MODEL || DEFAULT_MODEL,
+    model: saved.model || env('AGENT_MODEL') || DEFAULT_MODEL,
     baseUrl,
   };
 }
@@ -694,7 +700,7 @@ ipcMain.handle('agent:chat', async (_, request = {}) => {
   let lastCompile = null;
   const reasoningLog = [];
   const issues = Array.isArray(request.issues) ? request.issues.slice(0, 12) : [];
-  const system = `You are LeafCraft Agent, an expert LaTeX engineer embedded in a desktop editor. You work only inside the active project.
+  const system = `You are Paperkiln Agent, an expert LaTeX engineer embedded in a desktop editor. You work only inside the active project.
 Workflow: inspect with list_files, search_files and read_file (use startLine/endLine on large files). Change existing files with edit_file using an exact, unique old_string; use write_file only for new files. Then call compile_project and read the returned errors.
 If the build fails, fix the cause and compile again until it succeeds, or stop and explain when the remaining problem needs the user (for example a missing image file or an uninstalled LaTeX package). Edits you make without a following compile are compiled automatically.
 Never invent file contents. Do not access secrets, hidden files, or paths outside the project. Be concise, use Markdown, and finish with a short summary of what changed and the build result.
@@ -810,6 +816,7 @@ Compiler: ${request.compiler || 'pdflatex'}${issues.length ? '\nBuild errors cur
               if (count > 1) throw new Error(`old_string matches ${count} places. Include more surrounding text to make it unique.`);
               const rel = rememberOriginal(target);
               act({ type: 'write', label: 'Edit file', detail: rel });
+              fileHistory.beforeWrite(target, null, 'Before the agent\'s edit');
               fs.writeFileSync(target, text.replace(oldText, () => newText), 'utf8');
               dirty = true;
               output = 'Edited ' + rel;
@@ -821,6 +828,7 @@ Compiler: ${request.compiler || 'pdflatex'}${issues.length ? '\nBuild errors cur
               const rel = rememberOriginal(target);
               act({ type: 'write', label: existed ? 'Rewrite file' : 'Create file', detail: rel });
               fs.mkdirSync(path.dirname(target), { recursive: true });
+              fileHistory.beforeWrite(target, null, 'Before the agent\'s edit');
               fs.writeFileSync(target, String(args.content ?? ''), 'utf8');
               dirty = true;
               output = 'Wrote ' + rel;
@@ -1100,7 +1108,7 @@ async function compileLatex({ projectRoot, mainFile, compiler = 'pdflatex', draf
   const gnuplotBin = scan.gnuplot ? findGnuplotBinary() : null;
   const emptyResult = { code: -1, stdout: '', stderr: '', firstError: null, success: false, pdfPath: null, pdfUpdated: false, logPath: null, synctexPath: null };
 
-  // Overleaf ships gnuplot on its servers; locally we fail fast with an actionable message.
+  // gnuplot is a separate program, so fail fast with an actionable message.
   if (scan.gnuplot && !gnuplotBin) return { ...emptyResult, missingDependency: 'gnuplot' };
 
   const env = {
@@ -1110,11 +1118,12 @@ async function compileLatex({ projectRoot, mainFile, compiler = 'pdflatex', draf
     TEXINPUTS: projectRoot + path.delimiter + (process.env.TEXINPUTS || ''),
   };
 
-  // Draft mode replaces images with boxes, like Overleaf's draft compile.
+  // Draft mode replaces images with boxes.
   const relMain = mainFile.replace(/\\/g, '/');
   const target = draft ? `\\PassOptionsToPackage{draft}{graphicx}\\input{${/\s/.test(relMain) ? `"${relMain}"` : relMain}}` : mainPath;
   const args = [
     '-interaction=nonstopmode',
+    '-synctex=1',
     ...(/miktex/i.test(latexBin) && compiler !== 'lualatex' ? ['-max-print-line=1000'] : []), // MiKTeX ignores the environment variable; its LuaLaTeX lacks the flag
     ...(stopOnFirstError ? ['-halt-on-error'] : []),
     scan.shellEscape ? '-shell-escape' : '-no-shell-escape',
@@ -1172,7 +1181,7 @@ async function compileLatex({ projectRoot, mainFile, compiler = 'pdflatex', draf
       return { ...emptyResult, code: result.code, stdout: result.stdout, stderr: result.stderr, firstError: extractFirstError(output(result)), missingDependency: 'gnuplot' };
     }
 
-    // Bibliography: run BibTeX or Biber when needed, then recompile (Overleaf does this automatically).
+    // Bibliography: run BibTeX or Biber when needed, then recompile.
     if (!activeCompile.cancelled && result.code === 0) {
       if (needsBibtex(projectRoot, baseName, output(result))) {
         const bibtexBin = findLatexBinary(exeName('bibtex'));
