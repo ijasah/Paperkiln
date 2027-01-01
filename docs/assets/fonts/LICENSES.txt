@@ -1,0 +1,3 @@
+sans.woff2  Google Sans Flex, SIL Open Font License 1.1
+code.woff2  Google Sans Code, SIL Open Font License 1.1
+lmroman17-regular.otf  Latin Modern Roman, GUST Font License (https://www.gust.org.pl/projects/e-foundry/licenses)

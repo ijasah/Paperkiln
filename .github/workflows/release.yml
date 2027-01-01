@@ -3,6 +3,7 @@ name: Build and release LeafCraft
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**'] # page edits don't need a new app release
 
 permissions:
   contents: write

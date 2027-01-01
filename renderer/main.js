@@ -1016,6 +1016,7 @@
         return;
       }
       let file = state.files.get(filePath);
+      const reloaded = !file;
       if (!file) {
         const { content } = await api().readFile(filePath);
         file = { content, model: null, dirty: false };
@@ -1025,7 +1026,7 @@
       const previous = state.files.get(state.activePath);
       if (previous && previous !== file && state.editorType === 'monaco') previous.viewState = state.editor.saveViewState();
       if (previous && previous !== file && state.editorType === 'fallback') previous.content = state.editor.value;
-      const switched = previous !== file;
+      const switched = reloaded || previous !== file;
       state.activePath = filePath;
       updateAgentContext();
       if (state.editorType === 'monaco') { if (switched) { state.editor.setModel(file.model); if (file.viewState) state.editor.restoreViewState(file.viewState); } }

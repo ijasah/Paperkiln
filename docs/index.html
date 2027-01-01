@@ -2,117 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeafCraft — a free, local-first LaTeX editor</title>
-<style>
-  :root {
-    --bg: #111215; --surface: #1b1c1e; --border: #2a2b2e; --border-strong: #35363a;
-    --text: #ececee; --muted: #8d9097; --accent: #3ecf6e; --accent-dark: #2fae58;
-    --radius: 10px; --radius-l: 14px;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
-  header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--border); }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; }
-  .brand .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
-  nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 14px; }
-  nav a:hover { color: var(--text); }
-  .hero { padding: 64px 0 36px; text-align: center; }
-  .hero h1 { font-size: 40px; margin: 0 0 14px; letter-spacing: -0.02em; }
-  .hero p { color: var(--muted); font-size: 17px; max-width: 560px; margin: 0 auto 32px; }
-  .download { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #07150c; font-weight: 650; text-decoration: none; padding: 14px 26px; border-radius: var(--radius); font-size: 16px; transition: background 0.12s; }
-  .download:hover { background: var(--accent-dark); }
-  .download .sub { display: block; font-weight: 450; font-size: 12px; opacity: 0.8; }
-  .meta-row { margin-top: 14px; color: var(--muted); font-size: 13px; }
-  .meta-row a { color: var(--muted); }
-  .other-platforms { margin-top: 10px; font-size: 13px; }
-  .other-platforms a { color: var(--muted); margin: 0 6px; }
-  .other-platforms a.hidden { display: none; }
-  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 20px 0 64px; }
-  .feature { border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--surface); padding: 18px 20px; }
-  .feature h3 { margin: 0 0 6px; font-size: 15px; }
-  .feature p { margin: 0; color: var(--muted); font-size: 13.5px; }
-  footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; }
-  footer a { color: var(--muted); }
-  code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 90%; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeafCraft: a free LaTeX editor for Windows</title>
+<meta name="description" content="LeafCraft is a free, open-source LaTeX editor for Windows. It compiles on your own machine, and its built-in agent can fix a broken build for you.">
+<meta name="theme-color" content="#111512">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LeafCraft: a free LaTeX editor for Windows">
+<meta property="og:description" content="Compiles on your own machine, with an agent that can fix a broken build.">
+<meta property="og:url" content="https://ijasah.github.io/LeafCraft/">
+<meta property="og:image" content="https://ijasah.github.io/LeafCraft/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/lmroman17-regular.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="assets/fonts/code.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <div class="brand"><span class="dot"></span>LeafCraft</div>
-      <nav>
-        <a id="nav-releases" href="#" target="_blank" rel="noopener">Releases</a>
-        <a id="nav-repo" href="#" target="_blank" rel="noopener">Source</a>
-      </nav>
-    </header>
 
-    <section class="hero">
-      <h1>A free, local-first LaTeX editor</h1>
-      <p>Write, compile, and preview LaTeX on your own machine, with an agent that can read, edit, and build your project for you.</p>
-      <a id="download-btn" class="download" href="#" rel="noopener">
-        <span>
-          Download for Windows
-          <span class="sub" id="download-version">Checking latest release&hellip;</span>
-        </span>
-      </a>
-      <div class="meta-row">Windows 10/11 · free · no account needed</div>
-      <div class="other-platforms">
-        <a id="arm-link" href="#" target="_blank" rel="noopener" class="hidden">Windows on ARM64</a>
-        Looking for another platform? <a id="all-releases-link" href="#" target="_blank" rel="noopener">See all downloads</a>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h10a8 8 0 0 1 8 8v10H11a8 8 0 0 1-8-8z"/><path d="M8 8l13 13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>LeafCraft</a>
+  <a class="link" href="#agent">Agent</a>
+  <a class="link" href="#templates">Templates</a>
+  <a class="link" data-repo href="https://github.com/ijasah/LeafCraft">GitHub</a>
+  <a class="get" data-download href="https://github.com/ijasah/LeafCraft/releases/latest">Download</a>
+</nav>
+
+<main id="top">
+  <section class="opening night" data-night>
+    <div class="stage">
+      <div class="intro">
+        <h1>Your LaTeX, typeset on your own machine</h1>
+        <p>LeafCraft is a free, open-source editor for Windows. It compiles with the TeX you already have installed, and its built-in agent can fix a broken build for you.</p>
+        <div class="actions">
+          <a class="button" data-download href="https://github.com/ijasah/LeafCraft/releases/latest">Download for Windows <small data-version></small></a>
+          <a class="text-link" data-repo href="https://github.com/ijasah/LeafCraft">View the source</a>
+        </div>
       </div>
-    </section>
+      <canvas id="type" aria-hidden="true"></canvas>
+      <div class="landing"><h2>Source on one side, the finished page on the other</h2></div>
+    </div>
+    <div class="still"><img class="window" src="assets/split-dark.webp" width="2000" height="1250" alt="LeafCraft with LaTeX source on the left and the compiled PDF page on the right"></div>
+  </section>
 
-    <section class="features">
-      <div class="feature"><h3>Local compiling</h3><p>Compiles with your own MiKTeX/TeX Live install. Nothing is uploaded anywhere.</p></div>
-      <div class="feature"><h3>Agent built in</h3><p>Bring your own API key; the agent can read your project, edit files, and fix build errors.</p></div>
-      <div class="feature"><h3>Project templates</h3><p>Start from Article, Report, Book, IEEE, Beamer, or Resume templates, Overleaf-style.</p></div>
-      <div class="feature"><h3>No subscription</h3><p>Free and open source. Auto-updated releases ship straight from this repository.</p></div>
-    </section>
+  <section class="agent" id="agent" data-night>
+    <div class="wrap">
+      <header>
+        <h2>When the build breaks, hand it over</h2>
+        <p>The agent works inside your project. It reads the error, edits the file, and compiles again to check its own work.</p>
+      </header>
+      <div class="rig">
+        <ol class="steps">
+          <li>
+            <h3>The build fails</h3>
+            <p>LeafCraft turns the TeX log into a short list of issues. Click one to go to its line, or press Fix with agent.</p>
+            <div class="crop" data-region="241,312,720"><img src="assets/agent-1-error.webp" loading="lazy" alt="The issues panel showing Undefined command \farc at main.tex line 31, with a Fix with agent button"></div>
+          </li>
+          <li>
+            <h3>It reads before it edits</h3>
+            <p>If your model shares its reasoning, you see it as it arrives, along with every file the agent opens.</p>
+            <div class="crop" data-region="1080,90,360"><img src="assets/agent-2-reason.webp" loading="lazy" alt="The agent panel showing its reasoning about the typo and the file it read"></div>
+          </li>
+          <li>
+            <h3>You see what changed</h3>
+            <p>Each edit comes with a diff. If you don't like it, Revert puts the file back.</p>
+            <div class="crop" data-region="1080,390,360"><img src="assets/agent-3-fixed.webp" loading="lazy" alt="A diff replacing \farc with \frac, with Open and Revert buttons"></div>
+          </li>
+          <li>
+            <h3>The page comes back</h3>
+            <p>It compiles after every fix, so you know whether the error is really gone.</p>
+            <div class="crop" data-region="540,46,900"><img src="assets/agent-3-fixed.webp" loading="lazy" alt="LeafCraft after the fix, with the build succeeded and the fraction back in the equation"></div>
+          </li>
+        </ol>
+        <div class="screen" aria-hidden="true">
+          <img src="assets/agent-1-error.webp" alt="" loading="lazy">
+          <img src="assets/agent-2-reason.webp" alt="" loading="lazy">
+          <img src="assets/agent-3-fixed.webp" alt="" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <footer>
-      <span>LeafCraft is free and open source, under the MIT license.</span>
-      <a id="footer-repo" href="#" target="_blank" rel="noopener">View on GitHub</a>
-    </footer>
-  </div>
+  <section class="templates" id="templates">
+    <div class="wrap">
+      <div class="head">
+        <h2>Start from a page that already builds</h2>
+        <p>Pick a template, name the folder, and start writing. These pages are the templates themselves, compiled without changes.</p>
+      </div>
+      <ul class="leaves">
+        <li><div class="leaf"><img src="assets/tpl-article.webp" width="760" height="1075" loading="lazy" alt="Article template page"></div><h3>Article</h3></li>
+        <li><div class="leaf"><img src="assets/tpl-ieee.webp" width="760" height="984" loading="lazy" alt="IEEE conference paper template page"></div><h3>IEEE paper</h3></li>
+        <li><div class="leaf"><img src="assets/tpl-report.webp" width="760" height="1075" loading="lazy" alt="Report template chapter page"></div><h3>Report</h3></li>
+        <li><div class="leaf"><img src="assets/tpl-book.webp" width="760" height="984" loading="lazy" alt="Book template chapter page"></div><h3>Book</h3></li>
+        <li><div class="leaf slide"><img src="assets/tpl-beamer.webp" width="900" height="675" loading="lazy" alt="Beamer presentation title slide"></div><h3>Slides</h3></li>
+        <li><div class="leaf"><img src="assets/tpl-resume.webp" width="760" height="984" loading="lazy" alt="Resume template page"></div><h3>Resume</h3></li>
+      </ul>
+    </div>
+  </section>
 
-<script>
-(function () {
-  var host = location.hostname;
-  var owner = host.split('.')[0];
-  var repo = (location.pathname.split('/').filter(Boolean)[0]) || 'leafcraft';
-  var repoUrl = 'https://github.com/' + owner + '/' + repo;
-  var apiUrl = 'https://api.github.com/repos/' + owner + '/' + repo + '/releases/latest';
+  <section class="themes">
+    <div class="wrap">
+      <h2>Dark or light</h2>
+      <div class="compare">
+        <img src="assets/split-light.webp" width="2000" height="1250" loading="lazy" alt="LeafCraft in its light theme">
+        <img class="dark" src="assets/split-dark.webp" width="2000" height="1250" loading="lazy" alt="LeafCraft in its dark theme">
+        <span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+        <input type="range" min="0" max="100" value="50" step="1" aria-label="Compare the dark and light themes">
+      </div>
+    </div>
+  </section>
 
-  document.getElementById('nav-repo').href = repoUrl;
-  document.getElementById('footer-repo').href = repoUrl;
-  document.getElementById('nav-releases').href = repoUrl + '/releases';
-  document.getElementById('all-releases-link').href = repoUrl + '/releases';
+  <section class="contents">
+    <div class="wrap">
+      <h2>The rest, at a glance</h2>
+      <div class="toc">
+        <dl>
+          <div class="row"><dt>Recompile</dt><dd>Ctrl + Enter</dd></div>
+          <div class="row"><dt>Jump to any file or command</dt><dd>Ctrl + P</dd></div>
+          <div class="row"><dt>Open the agent</dt><dd>Ctrl + Shift + A</dd></div>
+          <div class="row"><dt>Show or hide the PDF</dt><dd>Ctrl + Shift + P</dd></div>
+          <div class="row"><dt>Read the build log</dt><dd>Ctrl + J</dd></div>
+          <div class="row"><dt>Save, if you can't wait for auto-save</dt><dd>Ctrl + S</dd></div>
+          <div class="row"><dt>Bring a project from Overleaf</dt><dd>Import ZIP</dd></div>
+          <div class="row"><dt>Choose a compiler</dt><dd>pdf, Xe, Lua</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
 
-  var btn = document.getElementById('download-btn');
-  var sub = document.getElementById('download-version');
+  <section class="privacy">
+    <div class="wrap">
+      <h2>What stays, and what goes out</h2>
+      <div class="pair">
+        <div>
+          <h3>Compiling stays on your computer</h3>
+          <p>Your project is an ordinary folder on your disk, built by your own copy of TeX. There is no LeafCraft account and no LeafCraft server.</p>
+        </div>
+        <div>
+          <h3>The agent talks to the provider you pick</h3>
+          <p>It's optional and uses your own API key. When you ask it something, your message and the files it reads go to that provider. If you never use it, nothing is sent.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  fetch(apiUrl).then(function (r) {
-    if (!r.ok) throw new Error('no release yet');
-    return r.json();
-  }).then(function (release) {
-    var assets = release.assets || [];
-    var find = function (re) { return assets.find(function (a) { return re.test(a.name); }); };
-    // Prefer the x64 installer (what almost everyone has); fall back to the combined
-    // installer, then to any .exe, so the button never just breaks if naming changes.
-    var asset = find(/-win-x64\.exe$/i) || find(/-win\.exe$/i) || find(/\.exe$/i);
-    if (!asset) throw new Error('no installer asset');
-    btn.href = asset.browser_download_url;
-    sub.textContent = (release.tag_name || '') + ' · ' + (asset.size ? (Math.round(asset.size / 1e6) + ' MB') : '');
-    var arm = find(/-win-arm64\.exe$/i);
-    var armLink = document.getElementById('arm-link');
-    if (arm && armLink) { armLink.href = arm.browser_download_url; armLink.classList.remove('hidden'); }
-  }).catch(function () {
-    btn.href = repoUrl + '/releases';
-    sub.textContent = 'See releases \u2192';
-  });
-})();
-</script>
+  <section class="download night" id="download" data-night>
+    <canvas id="heat" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h2>Open a folder and start typesetting</h2>
+      <div class="actions">
+        <a class="button" data-download href="https://github.com/ijasah/LeafCraft/releases/latest">Download for Windows <small data-version></small></a>
+        <a class="text-link" data-releases href="https://github.com/ijasah/LeafCraft/releases">All releases</a>
+      </div>
+      <div class="needs">
+        <div><h3>You need a TeX distribution</h3><p>MiKTeX or TeX Live. If LeafCraft can't find one, it links you to the MiKTeX download.</p></div>
+        <div><h3>Windows may ask you to confirm</h3><p>The installer isn't code-signed yet, so SmartScreen can show an unknown publisher warning.</p></div>
+        <div><h3>The agent needs an API key</h3><p>Bring one from an OpenAI-compatible provider. Everything else works without it.</p></div>
+      </div>
+      <div class="foot">
+        <span>Free under the MIT license. Screens show LeafCraft running a sample project; the agent's replies were scripted for the demo.</span>
+        <a data-repo href="https://github.com/ijasah/LeafCraft">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/equation.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>
