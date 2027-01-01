@@ -21,7 +21,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # --omit=optional skips the "canvas" package: an optional, unused dependency of
+        # pdfjs-dist (Electron's own Canvas API is used instead) that has no prebuilt
+        # binary for this Electron ABI and has no Windows C++ toolchain to build from source.
+        run: npm ci --omit=optional
 
       - name: Compute release version
         id: version
