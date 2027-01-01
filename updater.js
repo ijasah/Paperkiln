@@ -11,6 +11,7 @@ const { autoUpdater, CancellationToken } = require('electron-updater');
 
 const RELEASES = 'https://github.com/ijasah/LeafCraft/releases/latest';
 const CHECK_EVERY = 4 * 60 * 60 * 1000;
+const RETRY_AFTER = 5 * 60 * 1000;
 
 function explain(error) {
   const message = String((error && error.message) || error).split('\n')[0];
@@ -89,9 +90,17 @@ function setupUpdater({ getWindow, beforeInstall }) {
   });
 
   if (!app.isPackaged) return;
-  const quietly = () => check().catch(() => {}); // offline is not worth interrupting anyone for
-  setTimeout(quietly, 4000);
-  setInterval(quietly, CHECK_EVERY);
+  // Being offline is not worth interrupting anyone for, so a failed check just tries again soon.
+  let timer = null;
+  const quietly = async () => {
+    clearTimeout(timer);
+    let wait = CHECK_EVERY;
+    try { await check(); } catch { wait = RETRY_AFTER; }
+    clearTimeout(timer);
+    timer = setTimeout(quietly, wait);
+  };
+  timer = setTimeout(quietly, 4000);
+  // Timers stop while the computer sleeps, so look again when the window comes back.
   app.on('browser-window-focus', () => { if (lastCheck && Date.now() - lastCheck > CHECK_EVERY) quietly(); });
 }
 
