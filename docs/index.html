@@ -28,6 +28,7 @@
   .meta-row a { color: var(--muted); }
   .other-platforms { margin-top: 10px; font-size: 13px; }
   .other-platforms a { color: var(--muted); margin: 0 6px; }
+  .other-platforms a.hidden { display: none; }
   .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 20px 0 64px; }
   .feature { border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--surface); padding: 18px 20px; }
   .feature h3 { margin: 0 0 6px; font-size: 15px; }
@@ -57,7 +58,10 @@
         </span>
       </a>
       <div class="meta-row">Windows 10/11 · free · no account needed</div>
-      <div class="other-platforms">Looking for another platform? <a id="all-releases-link" href="#" target="_blank" rel="noopener">See all downloads</a></div>
+      <div class="other-platforms">
+        <a id="arm-link" href="#" target="_blank" rel="noopener" class="hidden">Windows on ARM64</a>
+        Looking for another platform? <a id="all-releases-link" href="#" target="_blank" rel="noopener">See all downloads</a>
+      </div>
     </section>
 
     <section class="features">
@@ -93,10 +97,17 @@
     if (!r.ok) throw new Error('no release yet');
     return r.json();
   }).then(function (release) {
-    var asset = (release.assets || []).find(function (a) { return /\.exe$/i.test(a.name); });
+    var assets = release.assets || [];
+    var find = function (re) { return assets.find(function (a) { return re.test(a.name); }); };
+    // Prefer the x64 installer (what almost everyone has); fall back to the combined
+    // installer, then to any .exe, so the button never just breaks if naming changes.
+    var asset = find(/-win-x64\.exe$/i) || find(/-win\.exe$/i) || find(/\.exe$/i);
     if (!asset) throw new Error('no installer asset');
     btn.href = asset.browser_download_url;
     sub.textContent = (release.tag_name || '') + ' · ' + (asset.size ? (Math.round(asset.size / 1e6) + ' MB') : '');
+    var arm = find(/-win-arm64\.exe$/i);
+    var armLink = document.getElementById('arm-link');
+    if (arm && armLink) { armLink.href = arm.browser_download_url; armLink.classList.remove('hidden'); }
   }).catch(function () {
     btn.href = repoUrl + '/releases';
     sub.textContent = 'See releases \u2192';
