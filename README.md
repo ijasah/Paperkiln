@@ -32,6 +32,8 @@ A polished, free, local-first **Electron-based LaTeX editor** that runs entirely
 
 Make sure `pdflatex` (or `xelatex`/`lualatex`) is available in your system `PATH`.
 
+The Windows installer has a **You need these** step. If MiKTeX (or TeX Live) or gnuplot is missing, it offers to download and install it with WinGet; untick anything you don't want. In-app upgrades never install anything else.
+
 On first launch, LeafCraft checks for LaTeX and gnuplot. If either is missing, a setup assistant opens with the correct installation option for your platform. On Windows, **Install with WinGet** uses the verified official package IDs `MiKTeX.MiKTeX` and `gnuplot.gnuplot`; macOS and Linux open the official download pages. Return to LeafCraft and click **Check again** after installation. LeafCraft never runs a third-party installer silently or modifies the system without the user's approval.
 
 **Optional but recommended — gnuplot:** documents that use pgfplots' `\addplot gnuplot {...}` need the [gnuplot](https://gnuplot.info) program (free & open source). Overleaf ships gnuplot preinstalled on its compile servers, so documents exported from Overleaf that use it compile there without any setup — locally, install it once:
