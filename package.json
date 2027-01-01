@@ -1,0 +1,83 @@
+{
+  "name": "leafcraft",
+  "productName": "LeafCraft",
+  "version": "1.1.0",
+  "description": "A polished, free, local-first desktop LaTeX editor",
+  "main": "electron-main.js",
+  "author": "LeafCraft",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "icons": "node scripts/generate-icons.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "com.leafcraft.app",
+    "productName": "LeafCraft",
+    "asar": true,
+    "files": [
+      "electron-main.js",
+      "preload.js",
+      "renderer/**/*",
+      "templates/**/*",
+      "assets/**/*",
+      "package.json",
+      "!node_modules/pdfjs-dist/**",
+      "!node_modules/canvas/**",
+      "!node_modules/path2d-polyfill/**",
+      "!node_modules/monaco-editor/{dev,esm,min-maps}/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "LeafCraft",
+      "uninstallDisplayName": "LeafCraft",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.productivity",
+      "target": ["dmg", "zip"]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Office",
+      "target": ["AppImage", "deb"]
+    }
+  },
+  "keywords": [
+    "latex",
+    "leafcraft",
+    "electron",
+    "pdf",
+    "editor"
+  ],
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans-code": "^5.3.2",
+    "@fontsource-variable/google-sans-flex": "^5.3.2",
+    "adm-zip": "^0.6.1",
+    "monaco-editor": "^0.45.0",
+    "pdfjs-dist": "^3.11.174"
+  }
+}

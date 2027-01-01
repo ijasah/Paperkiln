@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-eval'; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: blob:; connect-src 'self' file: blob: data:; worker-src 'self' file: blob: data:" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafCraft</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans-flex/index.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans-code/index.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="pdf.min.js"></script>
+  <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+</head>
+<body class="theme-light">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9.5 4v16"/></symbol>
+    <symbol id="i-preview" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM13 4v16"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1a2.6 2.6 0 0 0 1.5 1.5l5.1 1.9-5.1 1.9a2.6 2.6 0 0 0-1.5 1.5L12 20.5l-1.9-5.1a2.6 2.6 0 0 0-1.5-1.5L3.5 12l5.1-1.9a2.6 2.6 0 0 0 1.5-1.5z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+    <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11.5v6M9 14.5h6"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol>
+    <symbol id="i-ul" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-ol" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 4.5l1.2-.5v4M4 14.2c.3-.8 2-.8 2 .2 0 .9-2 1.6-2 2.6h2.2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l4.5-4.5L13 16l2.5-2.5L20 18M15 9h.01"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M4 14.5h16M12 5v14"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4zM9 10h6"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M9.5 10v9"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol>
+  </svg>
+
+  <div id="splash">
+    <div class="splash-card">
+      <div class="brand-mark large">P</div>
+      <p id="splash-status">Starting…</p>
+      <div class="splash-track"><div id="splash-bar"></div></div>
+    </div>
+  </div>
+
+  <div id="app">
+    <header id="topbar">
+      <div class="tb-group">
+        <button id="btn-collapse-sidebar" type="button" class="icon-btn" title="Files (Ctrl+Shift+E)" aria-label="Show or hide files"><svg aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+        <button id="btn-project" type="button" class="project-btn" title="Project menu"><span id="project-title">LeafCraft</span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+      </div>
+      <div id="view-switch" class="seg" role="group" aria-label="Layout"><button type="button" data-view="editor">Editor</button><button type="button" data-view="split">Split</button><button type="button" data-view="pdf">PDF</button></div>
+      <div class="tb-group tb-right">
+        <span id="compile-status" class="compile-status" role="status"></span>
+        <button id="btn-stop" type="button" class="btn-stop hidden" title="Stop compilation">Stop</button>
+        <div class="split-btn">
+          <button id="btn-compile" type="button" class="btn-recompile" title="Recompile (Ctrl+Enter)"><span id="compile-label">Recompile</span></button>
+          <button id="btn-compile-options" type="button" class="btn-recompile-more" title="Build options" aria-label="Build options"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+        </div>
+        <button id="btn-palette" type="button" class="icon-btn" title="Go to file or command (Ctrl+P)" aria-label="Go to file or command"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+        <button id="btn-agent-toggle" type="button" class="icon-btn" title="Agent (Ctrl+Shift+A)" aria-label="Show or hide the agent"><svg aria-hidden="true"><use href="#i-agent"/></svg></button>
+      </div>
+    </header>
+
+    <div id="workspace">
+      <aside id="sidebar" aria-label="Project files">
+        <div class="side-header">
+          <span class="side-title">Files</span>
+          <div class="side-actions">
+            <button id="btn-filter" type="button" class="icon-btn small" title="Filter files" aria-label="Filter files" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+            <button id="btn-new-file" type="button" class="icon-btn small" title="New file" aria-label="New file"><svg aria-hidden="true"><use href="#i-file-plus"/></svg></button>
+            <button id="btn-new-folder" type="button" class="icon-btn small" title="New folder" aria-label="New folder"><svg aria-hidden="true"><use href="#i-folder-plus"/></svg></button>
+          </div>
+        </div>
+        <div id="side-search" class="side-search hidden"><input id="file-search" type="text" placeholder="Filter files" aria-label="Filter files" spellcheck="false" /></div>
+        <div id="file-tree" class="file-tree"><div class="tree-empty">Open a project to see its files.</div></div>
+        <section id="outline-section" class="outline-section">
+          <button id="btn-outline" type="button" class="outline-header" aria-expanded="true"><svg class="chev" aria-hidden="true"><use href="#i-right"/></svg><span class="side-title">Outline</span></button>
+          <div id="outline" class="outline"></div>
+        </section>
+      </aside>
+
+      <div id="sidebar-resizer" class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+      <main id="main">
+        <div id="main-split">
+          <section id="editor-panel" aria-label="Editor">
+            <div id="tab-bar" class="tab-bar" role="tablist"></div>
+            <div id="editor-toolbar">
+              <select id="et-heading" class="ghost-select" title="Insert section heading" aria-label="Insert section heading">
+                <option value="">Heading</option>
+                <option value="part">Part</option>
+                <option value="chapter">Chapter</option>
+                <option value="section">Section</option>
+                <option value="subsection">Subsection</option>
+                <option value="subsubsection">Subsubsection</option>
+                <option value="paragraph">Paragraph</option>
+              </select>
+              <span class="et-sep"></span>
+              <button type="button" class="et-btn" data-action="bold" title="Bold (Ctrl+B)" aria-label="Bold (Ctrl+B)"><b>B</b></button>
+              <button type="button" class="et-btn" data-action="italic" title="Italic (Ctrl+I)" aria-label="Italic (Ctrl+I)"><i>I</i></button>
+              <span class="et-sep"></span>
+              <button type="button" class="et-btn" data-action="math" title="Inline math" aria-label="Inline math"><span class="et-math">x<sup>2</sup></span></button>
+              <button type="button" class="et-btn" data-action="displaymath" title="Display math" aria-label="Display math"><span class="et-math">∑</span></button>
+              <span class="et-sep"></span>
+              <button type="button" class="et-btn" data-action="itemize" title="Bullet list" aria-label="Bullet list"><svg aria-hidden="true"><use href="#i-ul"/></svg></button>
+              <button type="button" class="et-btn" data-action="enumerate" title="Numbered list" aria-label="Numbered list"><svg aria-hidden="true"><use href="#i-ol"/></svg></button>
+              <button type="button" class="et-btn" data-action="figure" title="Insert figure" aria-label="Insert figure"><svg aria-hidden="true"><use href="#i-image"/></svg></button>
+              <button type="button" class="et-btn" data-action="table" title="Insert table" aria-label="Insert table"><svg aria-hidden="true"><use href="#i-table"/></svg></button>
+              <span class="et-sep"></span>
+              <button type="button" class="et-btn" data-action="cite" title="Insert citation" aria-label="Insert citation"><svg aria-hidden="true"><use href="#i-quote"/></svg></button>
+              <button type="button" class="et-btn" data-action="ref" title="Insert cross-reference" aria-label="Insert cross-reference"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
+              <button type="button" class="et-btn" data-action="comment" title="Toggle comment (Ctrl+/)" aria-label="Toggle comment (Ctrl+/)"><span class="et-code">%</span></button>
+            </div>
+            <div id="editor-wrap">
+              <div id="editor-container"></div>
+              <textarea id="editor-fallback" class="hidden" spellcheck="false"></textarea>
+              <div id="editor-empty" class="editor-empty">
+                <div class="welcome">
+                  <h1 id="welcome-title">Open a LaTeX project</h1>
+                  <p id="welcome-text">Choose a folder with your .tex files, or import a ZIP exported from Overleaf.</p>
+                  <div class="welcome-actions">
+                    <button id="btn-open-project" type="button" class="btn-primary"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open folder</button>
+                    <button id="btn-new-template" type="button" class="btn-secondary"><svg aria-hidden="true"><use href="#i-layout"/></svg>New from template</button>
+                    <button id="btn-import-zip" type="button" class="btn-secondary"><svg aria-hidden="true"><use href="#i-zip"/></svg>Import ZIP</button>
+                  </div>
+                  <div id="recent-projects" class="recents"></div>
+                </div>
+              </div>
+              <div id="editor-loading" class="editor-loading"><div class="spinner"></div><span>Loading editor…</span></div>
+            </div>
+          </section>
+
+          <div id="split-divider" role="separator" aria-orientation="vertical" title="Drag to resize, double-click to reset"></div>
+
+          <section id="preview-panel" aria-label="PDF preview">
+            <div id="pdf-toolbar">
+              <div class="pt-group">
+                <button id="btn-page-prev" type="button" class="icon-btn small" title="Previous page" aria-label="Previous page"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+                <button id="btn-page-next" type="button" class="icon-btn small" title="Next page" aria-label="Next page"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+                <input id="page-input" class="page-input" type="text" value="0" inputmode="numeric" aria-label="Page number" />
+                <span class="page-total">of <span id="page-total">0</span></span>
+              </div>
+              <div class="pt-group">
+                <button id="btn-zoom-out" type="button" class="icon-btn small" title="Zoom out" aria-label="Zoom out"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                <select id="zoom-select" class="ghost-select" title="Zoom" aria-label="Zoom">
+                  <option value="fit-width">Fit width</option>
+                  <option value="fit-page">Fit page</option>
+                  <option value="0.5">50%</option>
+                  <option value="0.75">75%</option>
+                  <option value="1">100%</option>
+                  <option value="1.25">125%</option>
+                  <option value="1.5">150%</option>
+                  <option value="2">200%</option>
+                  <option value="3">300%</option>
+                </select>
+                <button id="btn-zoom-in" type="button" class="icon-btn small" title="Zoom in" aria-label="Zoom in"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <span class="et-sep"></span>
+                <button id="btn-download-pdf" type="button" class="icon-btn small" title="Save PDF as…" aria-label="Save PDF as…" disabled><svg aria-hidden="true"><use href="#i-download"/></svg></button>
+              </div>
+            </div>
+            <div id="preview-container" tabindex="0">
+              <div id="preview-placeholder">
+                <h2 id="preview-title">No PDF yet</h2>
+                <p id="preview-text">Recompile to build your document.</p>
+                <button id="btn-preview-compile" type="button" class="btn-secondary">Recompile</button>
+              </div>
+              <div id="pdf-pages" class="hidden"></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="log-panel">
+          <div id="log-body">
+            <div id="log-drawer-head">
+              <div class="log-tabs">
+                <button id="tab-issues" type="button" class="log-tab active">Issues</button>
+                <button id="tab-raw" type="button" class="log-tab">Raw log</button>
+              </div>
+              <div class="log-actions">
+                <button id="btn-fix-with-agent" type="button" class="btn-secondary compact hidden"><svg aria-hidden="true"><use href="#i-agent"/></svg>Fix with agent</button>
+                <button id="btn-copy-log" type="button" class="link-btn">Copy log</button>
+                <button id="btn-clear-log" type="button" class="link-btn">Clear</button>
+              </div>
+            </div>
+            <div id="log-scroll">
+              <div id="issues-content"><div class="log-empty">No issues. Recompile to check your document.</div></div>
+              <div id="log-content" class="hidden"></div>
+            </div>
+          </div>
+          <div id="log-header">
+            <button id="log-summary" type="button" class="log-summary" title="Show or hide build log (Ctrl+J)">
+              <span id="log-dot" class="log-dot"></span><span id="log-summary-text">Build log</span>
+              <span id="error-badge" class="chip error hidden"></span>
+              <span id="warning-badge" class="chip warn hidden"></span>
+              <svg aria-hidden="true"><use href="#i-up"/></svg>
+            </button>
+            <div class="log-right"><span id="cursor-pos"></span><button id="status-compiler" type="button" class="status-btn" title="Change compiler">pdfLaTeX</button></div>
+          </div>
+        </div>
+      </main>
+
+      <div id="agent-resizer" class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+      <aside id="agent-panel" aria-label="Agent">
+        <div class="agent-head">
+          <div class="agent-heading"><strong>Agent</strong><span id="agent-status">Ready</span></div>
+          <div class="agent-head-actions">
+            <button id="btn-agent-new" type="button" class="icon-btn small" title="New chat" aria-label="New chat"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button id="btn-agent-settings" type="button" class="icon-btn small" title="Provider settings" aria-label="Provider settings"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
+            <button id="btn-agent-close" type="button" class="icon-btn small" title="Close agent" aria-label="Close agent"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
+        </div>
+        <div id="agent-messages" class="agent-messages"></div>
+        <div id="agent-welcome" class="agent-welcome">
+          <p>Reads, edits and compiles this project. Every edit can be reverted.</p>
+          <div class="agent-suggestions">
+            <button type="button" class="agent-chip" data-agent-prompt="Fix the build errors in this project. Compile, read the errors, fix their causes, and recompile until the build succeeds.">Fix build errors</button>
+            <button type="button" class="agent-chip" data-agent-prompt="Review the active LaTeX file for issues and suggest improvements.">Review the open file</button>
+            <button type="button" class="agent-chip" data-agent-prompt="Inspect this project and tell me what the main document is.">Summarize project files</button>
+          </div>
+        </div>
+        <form id="agent-composer" class="agent-composer">
+          <div id="agent-context" class="agent-context"></div>
+          <textarea id="agent-input" rows="2" placeholder="Ask for an edit, a fix, or an explanation" aria-label="Message the agent" spellcheck="true"></textarea>
+          <div class="agent-composer-foot">
+            <button id="btn-model" type="button" class="model-btn" title="Choose model" aria-haspopup="listbox" aria-expanded="false"><span id="model-label">Choose model</span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+            <button id="btn-agent-send" class="agent-send" type="submit" title="Send (Enter)" aria-label="Send"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+            <button id="btn-agent-stop" class="agent-send agent-stop hidden" type="button" title="Stop" aria-label="Stop"><svg aria-hidden="true"><use href="#i-stop"/></svg></button>
+          </div>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <div id="model-picker" class="popover model-picker hidden">
+    <div class="picker-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="model-search" type="text" placeholder="Search models" aria-label="Search models" spellcheck="false" autocomplete="off" /><button id="btn-model-refresh" type="button" class="icon-btn small" title="Reload models" aria-label="Reload models"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+    <div id="model-filters" class="picker-filters">
+      <button type="button" data-filter="all" class="active">All</button>
+      <button type="button" data-filter="free">Free</button>
+      <button type="button" data-filter="recent">Recent</button>
+      <span id="model-count"></span>
+    </div>
+    <div id="model-list" class="model-list" role="listbox" aria-label="Models"></div>
+  </div>
+
+  <div id="palette-overlay" class="overlay top hidden">
+    <div class="palette" role="dialog" aria-label="Go to file or command">
+      <div class="picker-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" placeholder="Go to file or command" aria-label="Go to file or command" spellcheck="false" autocomplete="off" /></div>
+      <div id="palette-list" class="palette-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <div id="agent-settings-overlay" class="overlay hidden">
+    <form id="agent-settings-form" class="modal">
+      <h3>Agent provider</h3>
+      <p class="modal-help">Works with any service that offers an OpenAI-compatible API. Keys are encrypted on this computer and kept separate for each provider.</p>
+      <label for="agent-provider">Provider</label>
+      <select id="agent-provider" class="field"></select>
+      <label for="agent-base-url">Base URL</label>
+      <input id="agent-base-url" class="field" type="url" placeholder="https://api.openai.com/v1" spellcheck="false" />
+      <label for="agent-api-key">API key</label>
+      <input id="agent-api-key" class="field" type="password" autocomplete="off" />
+      <div class="agent-key-state"><span id="agent-key-state"></span><button id="btn-agent-clear-key" type="button" class="link-btn danger">Remove key</button></div>
+      <div id="agent-settings-status" class="settings-status" role="status"></div>
+      <div class="modal-actions">
+        <button id="btn-agent-settings-cancel" type="button" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="dependency-overlay" class="overlay hidden">
+    <div class="modal wide">
+      <h3>Set up LaTeX</h3>
+      <p class="modal-help">LeafCraft compiles on your computer, so it needs a LaTeX distribution. gnuplot is only needed for documents with gnuplot plots.</p>
+      <div class="dependency-list">
+        <div class="dependency-row">
+          <div><strong>LaTeX distribution</strong><small id="dependency-latex-detail">Checking…</small></div>
+          <span id="dependency-latex-status" class="dependency-status">Checking</span>
+          <button id="btn-dependency-latex" type="button" class="btn-primary">Download</button>
+        </div>
+        <div class="dependency-row">
+          <div><strong>gnuplot</strong><small id="dependency-gnuplot-detail">Optional.</small></div>
+          <span id="dependency-gnuplot-status" class="dependency-status">Checking</span>
+          <button id="btn-dependency-gnuplot" type="button" class="btn-secondary">Download</button>
+        </div>
+      </div>
+      <p id="dependency-status-message" class="settings-status" role="status"></p>
+      <div class="modal-actions">
+        <button id="btn-dependency-recheck" type="button" class="btn-secondary">Check again</button>
+        <button id="btn-dependency-continue" type="button" class="btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="context-menu" class="popover context-menu hidden" role="menu"></div>
+
+  <div id="template-overlay" class="overlay hidden">
+    <div class="modal wide template-modal">
+      <h3>New project from template</h3>
+      <p class="modal-help">Choose a starting point, like on Overleaf. You can edit everything afterwards.</p>
+      <div id="template-grid" class="template-grid"></div>
+      <div class="modal-actions">
+        <button id="btn-template-cancel" type="button" class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-overlay" class="overlay hidden">
+    <div class="modal">
+      <h3 id="modal-title">Create</h3>
+      <input type="text" id="new-item-name" class="field" aria-labelledby="modal-title" spellcheck="false" />
+      <div id="modal-error" class="settings-status"></div>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn-secondary">Cancel</button>
+        <button id="btn-modal-create" type="button" class="btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="error-overlay" class="overlay hidden">
+    <div class="modal wide" role="alertdialog" aria-labelledby="error-message">
+      <h3 id="error-message"></h3>
+      <p id="error-detail"></p>
+      <details><summary>Technical details</summary><pre id="error-stack"></pre></details>
+      <div class="modal-actions">
+        <button id="btn-error-retry" type="button" class="btn-secondary">Reload window</button>
+        <button id="btn-error-dismiss" type="button" class="btn-primary">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>
