@@ -51,8 +51,8 @@
   const glyphs = window.EQUATION.map((g) => ({ path: new Path2D(g.d), cx: g.x + (g.b[0] + g.b[2]) / 2, cy: g.y + (g.b[1] + g.b[3]) / 2, ox: (g.b[0] + g.b[2]) / 2, oy: (g.b[1] + g.b[3]) / 2, h: g.b[3] - g.b[1] }));
   const opening = $('.opening'), stage = $('.stage'), canvas = $('#type'), ctx = canvas.getContext('2d');
   const intro = $('.intro'), landing = $('.landing'), shot = new Image(), sheet = new Image();
-  sheet.src = 'assets/page.webp';
-  if (motion) { shot.src = 'assets/split-dark.webp'; shot.decode().catch(() => {}); sheet.decode().catch(() => {}); }
+  sheet.src = 'assets/page.webp?v=0bdb8415';
+  if (motion) { shot.src = 'assets/split-dark.webp?v=dfa2e989'; shot.decode().catch(() => {}); sheet.decode().catch(() => {}); }
   // The kiln door: an arch standing on the bottom edge. It opens until it covers the whole screen.
   let door = { r: 0, open: false };
   const behindDoor = (x, y) => {

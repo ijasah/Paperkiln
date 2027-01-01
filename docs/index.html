@@ -12,10 +12,10 @@
 <meta property="og:url" content="https://ijasah.github.io/Paperkiln/">
 <meta property="og:image" content="https://ijasah.github.io/Paperkiln/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/mark.svg?v=dd5da9c1" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/lmroman17-regular.otf" as="font" type="font/otf" crossorigin>
 <link rel="preload" href="assets/fonts/code.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=0fd6d60d">
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
 </head>
 <body>
@@ -42,7 +42,7 @@
       <canvas id="type" aria-hidden="true"></canvas>
       <div class="landing"><h2>Source on one side, the finished page on the other</h2></div>
     </div>
-    <div class="still"><img class="window" src="assets/split-dark.webp" width="2000" height="1250" alt="Paperkiln with LaTeX source on the left and the compiled PDF page on the right"></div>
+    <div class="still"><img class="window" src="assets/split-dark.webp?v=dfa2e989" width="2000" height="1250" alt="Paperkiln with LaTeX source on the left and the compiled PDF page on the right"></div>
   </section>
 
   <section class="agent" id="agent" data-night>
@@ -56,28 +56,28 @@
           <li>
             <h3>The build fails</h3>
             <p>Paperkiln turns the TeX log into a short list of issues. Click one to go to its line, or press Fix with agent.</p>
-            <div class="crop" data-region="241,312,720"><img src="assets/agent-1-error.webp" loading="lazy" alt="The issues panel showing Undefined command \farc at main.tex line 31, with a Fix with agent button"></div>
+            <div class="crop" data-region="241,312,720"><img src="assets/agent-1-error.webp?v=307b85a1" loading="lazy" alt="The issues panel showing Undefined command \farc at main.tex line 31, with a Fix with agent button"></div>
           </li>
           <li>
             <h3>It reads before it edits</h3>
             <p>If your model shares its reasoning, you see it as it arrives, along with every file the agent opens.</p>
-            <div class="crop" data-region="1080,90,360"><img src="assets/agent-2-reason.webp" loading="lazy" alt="The agent panel showing its reasoning about the typo and the file it read"></div>
+            <div class="crop" data-region="1080,90,360"><img src="assets/agent-2-reason.webp?v=f798e06b" loading="lazy" alt="The agent panel showing its reasoning about the typo and the file it read"></div>
           </li>
           <li>
             <h3>You see what changed</h3>
             <p>Each edit comes with a diff. If you don't like it, Revert puts the file back.</p>
-            <div class="crop" data-region="1080,390,360"><img src="assets/agent-3-fixed.webp" loading="lazy" alt="A diff replacing \farc with \frac, with Open and Revert buttons"></div>
+            <div class="crop" data-region="1080,390,360"><img src="assets/agent-3-fixed.webp?v=6fbd8ea9" loading="lazy" alt="A diff replacing \farc with \frac, with Open and Revert buttons"></div>
           </li>
           <li>
             <h3>The page comes back</h3>
             <p>It compiles after every fix, so you know whether the error is really gone.</p>
-            <div class="crop" data-region="540,46,900"><img src="assets/agent-3-fixed.webp" loading="lazy" alt="Paperkiln after the fix, with the build succeeded and the fraction back in the equation"></div>
+            <div class="crop" data-region="540,46,900"><img src="assets/agent-3-fixed.webp?v=6fbd8ea9" loading="lazy" alt="Paperkiln after the fix, with the build succeeded and the fraction back in the equation"></div>
           </li>
         </ol>
         <div class="screen" aria-hidden="true">
-          <img src="assets/agent-1-error.webp" alt="" loading="lazy">
-          <img src="assets/agent-2-reason.webp" alt="" loading="lazy">
-          <img src="assets/agent-3-fixed.webp" alt="" loading="lazy">
+          <img src="assets/agent-1-error.webp?v=307b85a1" alt="" loading="lazy">
+          <img src="assets/agent-2-reason.webp?v=f798e06b" alt="" loading="lazy">
+          <img src="assets/agent-3-fixed.webp?v=6fbd8ea9" alt="" loading="lazy">
         </div>
       </div>
     </div>
@@ -87,13 +87,13 @@
     <div class="wrap">
       <h2>Made for writing, not only for building</h2>
       <div class="plates">
-        <figure class="wide"><img src="assets/tool-sync.webp" width="2016" height="660" loading="lazy" alt="The cursor on a line of source, and the same line highlighted in the PDF">
+        <figure class="wide"><img src="assets/tool-sync.webp?v=72daf4ad" width="2016" height="660" loading="lazy" alt="The cursor on a line of source, and the same line highlighted in the PDF">
           <figcaption><h3>Jump between the source and the page</h3><p>Press Ctrl + Alt + J to see your line in the PDF. Double-click the PDF to go back to the line that made it.</p></figcaption></figure>
-        <figure><img src="assets/tool-math.webp" width="1036" height="380" loading="lazy" alt="A rendered equation floating above the LaTeX that produces it">
+        <figure><img src="assets/tool-math.webp?v=483b22a6" width="1036" height="380" loading="lazy" alt="A rendered equation floating above the LaTeX that produces it">
           <figcaption><h3>See the equation as you type it</h3><p>The formula under your cursor is drawn above the line, with your own commands included.</p></figcaption></figure>
-        <figure><img src="assets/tool-ref.webp" width="1076" height="624" loading="lazy" alt="The Add a reference window with a paper found from its arXiv link">
+        <figure><img src="assets/tool-ref.webp?v=b494fd33" width="1076" height="624" loading="lazy" alt="The Add a reference window with a paper found from its arXiv link">
           <figcaption><h3>Paste a DOI, get a citation</h3><p>An arXiv link or a title works too. Paperkiln fills in the bibliography and adds the \cite.</p></figcaption></figure>
-        <figure class="wide"><img src="assets/tool-history.webp" width="1976" height="480" loading="lazy" alt="File history comparing a saved first draft with the current text">
+        <figure class="wide"><img src="assets/tool-history.webp?v=9ee4f360" width="1976" height="480" loading="lazy" alt="File history comparing a saved first draft with the current text">
           <figcaption><h3>Go back to an earlier draft</h3><p>Versions are kept on your disk as you edit, and always before the agent changes a file. Compare one with today's text, then restore it.</p></figcaption></figure>
       </div>
     </div>
@@ -106,12 +106,12 @@
         <p>Pick a template, name the folder, and start writing. These pages are templates compiled without changes, and there are 12 more, from theses to exams.</p>
       </div>
       <ul class="sheets">
-        <li><div class="sheet"><img src="assets/tpl-article.webp" width="760" height="1075" loading="lazy" alt="Article template page"></div><h3>Article</h3></li>
-        <li><div class="sheet"><img src="assets/tpl-ieee.webp" width="760" height="984" loading="lazy" alt="IEEE conference paper template page"></div><h3>IEEE paper</h3></li>
-        <li><div class="sheet"><img src="assets/tpl-report.webp" width="760" height="1075" loading="lazy" alt="Report template chapter page"></div><h3>Report</h3></li>
-        <li><div class="sheet"><img src="assets/tpl-book.webp" width="760" height="984" loading="lazy" alt="Book template chapter page"></div><h3>Book</h3></li>
-        <li><div class="sheet slide"><img src="assets/tpl-beamer.webp" width="900" height="675" loading="lazy" alt="Beamer presentation title slide"></div><h3>Slides</h3></li>
-        <li><div class="sheet"><img src="assets/tpl-resume.webp" width="760" height="984" loading="lazy" alt="Resume template page"></div><h3>Resume</h3></li>
+        <li><div class="sheet"><img src="assets/tpl-article.webp?v=5a2850fc" width="760" height="1075" loading="lazy" alt="Article template page"></div><h3>Article</h3></li>
+        <li><div class="sheet"><img src="assets/tpl-ieee.webp?v=e4e0cce0" width="760" height="984" loading="lazy" alt="IEEE conference paper template page"></div><h3>IEEE paper</h3></li>
+        <li><div class="sheet"><img src="assets/tpl-report.webp?v=06708398" width="760" height="1075" loading="lazy" alt="Report template chapter page"></div><h3>Report</h3></li>
+        <li><div class="sheet"><img src="assets/tpl-book.webp?v=d8a48737" width="760" height="984" loading="lazy" alt="Book template chapter page"></div><h3>Book</h3></li>
+        <li><div class="sheet slide"><img src="assets/tpl-beamer.webp?v=aab57233" width="900" height="675" loading="lazy" alt="Beamer presentation title slide"></div><h3>Slides</h3></li>
+        <li><div class="sheet"><img src="assets/tpl-resume.webp?v=de96f213" width="760" height="984" loading="lazy" alt="Resume template page"></div><h3>Resume</h3></li>
       </ul>
     </div>
   </section>
@@ -120,8 +120,8 @@
     <div class="wrap">
       <h2>Dark or light</h2>
       <div class="compare">
-        <img src="assets/split-light.webp" width="2000" height="1250" loading="lazy" alt="Paperkiln in its light theme">
-        <img class="dark" src="assets/split-dark.webp" width="2000" height="1250" loading="lazy" alt="Paperkiln in its dark theme">
+        <img src="assets/split-light.webp?v=9d20d628" width="2000" height="1250" loading="lazy" alt="Paperkiln in its light theme">
+        <img class="dark" src="assets/split-dark.webp?v=dfa2e989" width="2000" height="1250" loading="lazy" alt="Paperkiln in its dark theme">
         <span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
         <input type="range" min="0" max="100" value="50" step="1" aria-label="Compare the dark and light themes">
       </div>
@@ -189,7 +189,7 @@
   </section>
 </main>
 
-<script src="assets/equation.js"></script>
-<script src="assets/site.js"></script>
+<script src="assets/equation.js?v=87bb7574"></script>
+<script src="assets/site.js?v=aa005642"></script>
 </body>
 </html>
