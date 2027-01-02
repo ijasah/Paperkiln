@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/mark.svg?v=dd5da9c1" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/lmroman17-regular.otf" as="font" type="font/otf" crossorigin>
 <link rel="preload" href="assets/fonts/code.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=0fd6d60d">
+<link rel="stylesheet" href="assets/site.css?v=5c3843e0">
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
 </head>
 <body>
@@ -24,6 +24,7 @@
   <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 1h11.3L22 7.7V21.3A1.7 1.7 0 0 1 20.3 23H3.7A1.7 1.7 0 0 1 2 21.3V3A2 2 0 0 1 4 1z"/><path fill="#a9baff" d="M15.3 1 22 7.7h-5A1.7 1.7 0 0 1 15.3 6z"/><path fill="#ff8a35" d="M6.8 23v-6.8a5.2 5.2 0 0 1 10.4 0V23z"/></svg>Paperkiln</a>
   <a class="link" href="#agent">Agent</a>
   <a class="link" href="#templates">Templates</a>
+  <a class="link" href="#extensions">Extensions</a>
   <a class="link" data-repo href="https://github.com/ijasah/Paperkiln">GitHub</a>
   <a class="get" data-download href="https://github.com/ijasah/Paperkiln/releases/latest">Download</a>
 </nav>
@@ -116,6 +117,22 @@
     </div>
   </section>
 
+  <section class="extend" id="extensions">
+    <div class="wrap">
+      <div class="head">
+        <h2>Add what your paper needs</h2>
+        <p>Extensions bring new commands, side panels, templates and agent tools. You see what each one can do before you install it. Press Ctrl + Shift + X to find them.</p>
+      </div>
+      <img class="window" src="assets/ext-panel.webp?v=ce5f5d46" width="1640" height="900" loading="lazy" alt="The Submission Check extension listing problems in the side panel, with the same problems underlined in the editor">
+      <ul class="three">
+        <li><h3>Submission Check</h3><p>Finds leftover TODOs, broken references, missing captions and names in a blind paper.</p></li>
+        <li><h3>Reference Check</h3><p>Looks up your bibliography on Crossref to find retracted papers and wrong DOIs.</p></li>
+        <li><h3>Submission Pack</h3><p>Templates for a response to reviewers, a rebuttal and supplementary material.</p></li>
+      </ul>
+      <p class="make">You can also <a href="extensions/">make your own extension</a>. The guide starts from an empty folder.</p>
+    </div>
+  </section>
+
   <section class="themes">
     <div class="wrap">
       <h2>Dark or light</h2>
@@ -158,11 +175,11 @@
       <div class="pair">
         <div>
           <h3>Compiling stays on your computer</h3>
-          <p>Your project is an ordinary folder on your disk, built by your own copy of TeX. There is no Paperkiln account and no Paperkiln server. The app does ask GitHub whether a newer version is out.</p>
+          <p>Your project is an ordinary folder on your disk, built by your own copy of TeX. There is no Paperkiln account and no Paperkiln server. The app does ask GitHub whether a newer version is out, and for the list of extensions.</p>
         </div>
         <div>
           <h3>The agent talks to the provider you pick</h3>
-          <p>It's optional and uses your own API key. When you ask it something, your message and the files it reads go to that provider. If you never use it, your documents are not sent anywhere. Looking up a reference sends only what you typed to doi.org, arXiv or Crossref.</p>
+          <p>It's optional and uses your own API key. When you ask it something, your message and the files it reads go to that provider. If you never use it, Paperkiln itself does not send your documents anywhere. Looking up a reference sends only what you typed to doi.org, arXiv or Crossref. An extension can contact only the sites you approved when you installed it.</p>
         </div>
       </div>
     </div>

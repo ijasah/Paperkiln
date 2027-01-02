@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- Made from README.md by scripts/build-guide.js. Change that file, then run "npm run guide". -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a Paperkiln extension</title>
+<meta name="description" content="How to make, test and publish an extension for Paperkiln, with working examples and the full API reference.">
+<meta name="theme-color" content="#f3f5f9">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Make a Paperkiln extension">
+<meta property="og:description" content="Working examples, the full API reference, and how to publish.">
+<meta property="og:url" content="https://ijasah.github.io/Paperkiln/extensions/">
+<meta property="og:image" content="https://ijasah.github.io/Paperkiln/assets/og.jpg">
+<link rel="canonical" href="https://ijasah.github.io/Paperkiln/extensions/">
+<link rel="icon" href="../assets/mark.svg?v=dd5da9c1" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=5c3843e0">
+<link rel="stylesheet" href="../assets/guide.css?v=9a2a6fb9">
+</head>
+<body class="guide">
+<a class="skip" href="#guide">Skip to the guide</a>
+<nav class="nav bar" aria-label="Main">
+  <a class="brand" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 1h11.3L22 7.7V21.3A1.7 1.7 0 0 1 20.3 23H3.7A1.7 1.7 0 0 1 2 21.3V3A2 2 0 0 1 4 1z"/><path fill="#a9baff" d="M15.3 1 22 7.7h-5A1.7 1.7 0 0 1 15.3 6z"/><path fill="#ff8a35" d="M6.8 23v-6.8a5.2 5.2 0 0 1 10.4 0V23z"/></svg>Paperkiln</a>
+  <a class="link" href="../">Home</a>
+  <a class="link" href="https://github.com/ijasah/Paperkiln/tree/main/extensions">Examples</a>
+  <a class="link" href="https://github.com/ijasah/Paperkiln">GitHub</a>
+  <a class="get" href="https://github.com/ijasah/Paperkiln/releases/latest">Download</a>
+</nav>
+<div class="page">
+  <details class="contents-menu" open>
+    <summary>Contents</summary>
+    <nav aria-label="Contents"><ul>
+<li><a href="#your-first-extension">Your first extension</a><ul><li><a href="#1-create-the-folder">Create the folder</a></li><li><a href="#2-load-it">Load it</a></li><li><a href="#3-change-it">Change it</a></li></ul></li>
+<li><a href="#recipes">Recipes</a><ul><li><a href="#show-a-list-in-the-side-panel">Show a list in the side panel</a></li><li><a href="#design-your-own-panel">Design your own panel</a></li><li><a href="#give-the-agent-a-tool">Give the agent a tool</a></li><li><a href="#use-a-website">Use a website</a></li><li><a href="#add-templates-and-snippets-without-code">Add templates and snippets without code</a></li><li><a href="#more-to-read">More to read</a></li></ul></li>
+<li><a href="#the-packagejson-file">The package.json file</a><ul><li><a href="#permissions">Permissions</a></li><li><a href="#when-it-starts">When it starts</a></li><li><a href="#what-it-can-add">What it can add</a></li></ul></li>
+<li><a href="#api-reference">API reference</a><ul><li><a href="#commands">commands</a></li><li><a href="#window">window</a></li><li><a href="#editor">editor</a></li><li><a href="#workspace">workspace</a></li><li><a href="#diagnostics">diagnostics</a></li><li><a href="#build">build</a></li><li><a href="#views">views</a></li><li><a href="#agent">agent</a></li><li><a href="#net">net</a></li><li><a href="#storage-and-settings">storage and settings</a></li><li><a href="#web-views">Web views</a></li><li><a href="#limits">Limits</a></li></ul></li>
+<li><a href="#publish-it">Publish it</a><ul><li><a href="#1-pack-it">Pack it</a></li><li><a href="#2-share-the-file">Share the file</a></li><li><a href="#3-list-it-in-the-marketplace">List it in the marketplace</a></li><li><a href="#release-an-update">Release an update</a></li><li><a href="#choose-a-license">Choose a license</a></li></ul></li>
+<li><a href="#when-something-goes-wrong">When something goes wrong</a></li>
+<li><a href="#maintain-the-marketplace">Maintain the marketplace</a></li>
+    </ul></nav>
+  </details>
+  <main id="guide">
+<h1>Make a Paperkiln extension</h1>
+<p>Add commands, side panels, templates, snippets and agent tools to Paperkiln. This guide takes you from an empty folder to a published extension.</p>
+<p>You need a recent version of Paperkiln (1.3.10 or newer) and a little JavaScript. An extension that only adds templates or snippets needs no code at all.</p>
+<img class="shot" src="../assets/ext-panel.webp?v=ce5f5d46" width="1640" height="900" style="max-width:min(100%,820px)" alt="The Submission Check extension listing problems in the side panel, with the same problems underlined in the editor">
+<h2 id="your-first-extension"><a href="#your-first-extension">Your first extension</a></h2>
+<p>You'll make <strong>Word Goal</strong>, which shows how close you are to a word count at the bottom of the window.</p>
+<h3 id="1-create-the-folder"><a href="#1-create-the-folder">1. Create the folder</a></h3>
+<p>Make a folder called <code>word-goal</code> and put two files in it.</p>
+<p>The first file, <code>package.json</code>, says what the extension is called, what it may do and what it adds:</p>
+<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+  <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;word-goal&quot;</span>,
+  <span class="t-p">&quot;publisher&quot;</span>: <span class="t-s">&quot;your-name&quot;</span>,
+  <span class="t-p">&quot;displayName&quot;</span>: <span class="t-s">&quot;Word Goal&quot;</span>,
+  <span class="t-p">&quot;version&quot;</span>: <span class="t-s">&quot;1.0.0&quot;</span>,
+  <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Shows how far you are from your word goal.&quot;</span>,
+  <span class="t-p">&quot;engines&quot;</span>: { <span class="t-p">&quot;paperkiln&quot;</span>: <span class="t-s">&quot;^1.3.0&quot;</span> },
+  <span class="t-p">&quot;main&quot;</span>: <span class="t-s">&quot;main.js&quot;</span>,
+  <span class="t-p">&quot;activationEvents&quot;</span>: [<span class="t-s">&quot;onProject&quot;</span>],
+  <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
+  <span class="t-p">&quot;contributes&quot;</span>: {
+    <span class="t-p">&quot;commands&quot;</span>: [{ <span class="t-p">&quot;command&quot;</span>: <span class="t-s">&quot;word-goal.show&quot;</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Show progress&quot;</span>, <span class="t-p">&quot;when&quot;</span>: <span class="t-s">&quot;projectOpen&quot;</span> }],
+    <span class="t-p">&quot;configuration&quot;</span>: {
+      <span class="t-p">&quot;properties&quot;</span>: {
+        <span class="t-p">&quot;goal&quot;</span>: { <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;number&quot;</span>, <span class="t-p">&quot;default&quot;</span>: <span class="t-n">3000</span>, <span class="t-p">&quot;minimum&quot;</span>: <span class="t-n">1</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Words to write&quot;</span> }
+      }
+    }
+  }
+}</code></pre></figure>
+<p>The second file, <code>main.js</code>, is the code:</p>
+<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { commands, editor, settings, window } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+
+<span class="t-k">async</span> <span class="t-k">function</span> update() {
+  <span class="t-k">if</span> (!(<span class="t-k">await</span> editor.getActiveFile())) <span class="t-k">return</span> <span class="t-n">0</span>;
+  <span class="t-k">const</span> words = (<span class="t-k">await</span> editor.getText()).split(/\s+/).filter(Boolean).length;
+  <span class="t-k">await</span> window.setStatus(<span class="t-s">`${words} / ${settings.get('goal')}`</span>, { command: <span class="t-s">'word-goal.show'</span> });
+  <span class="t-k">return</span> words;
+}
+
+<span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
+  subscriptions.push(
+    commands.register(<span class="t-s">'word-goal.show'</span>, <span class="t-k">async</span> () =&gt; {
+      <span class="t-k">const</span> left = settings.get(<span class="t-s">'goal'</span>) - (<span class="t-k">await</span> update());
+      window.showMessage(left &gt; <span class="t-n">0</span> ? <span class="t-s">`${left} words to go.`</span> : <span class="t-s">'You reached your goal.'</span>);
+    }),
+    editor.onDidChangeText(update),
+    editor.onDidChangeActive(update),
+    settings.onDidChange(update),
+  );
+  <span class="t-k">return</span> update();
+};</code></pre></figure>
+<p>Paperkiln calls <code>activate</code> when the extension starts. Whatever you put in <code>subscriptions</code> is cleaned up when it stops.</p>
+<h3 id="2-load-it"><a href="#2-load-it">2. Load it</a></h3>
+<ol><li>In Paperkiln, press <kbd>Ctrl+Shift+X</kbd> to open Extensions.</li><li>Open the <strong>⋯</strong> menu and choose <strong>Load a folder I'm working on</strong>.</li><li>Pick your <code>word-goal</code> folder, check the permissions and press <strong>Install</strong>.</li></ol>
+<p>Open a project with a <code>.tex</code> file. The count appears at the bottom of the window, and clicking it runs your command.</p>
+<h3 id="3-change-it"><a href="#3-change-it">3. Change it</a></h3>
+<p>Edit <code>main.js</code>, then open the extension in the Extensions panel and press <strong>Reload</strong>. Your folder stays where it is, and Paperkiln reads it again.</p>
+<p>Anything you write with <code>console.log</code> appears under <strong>Output</strong>, along with any errors.</p>
+<h2 id="recipes"><a href="#recipes">Recipes</a></h2>
+<p>Each recipe is a complete <code>main.js</code>, with the parts of <code>package.json</code> it needs. Keep the rest of <code>package.json</code> as in the first example. They all assume the extension's <code>name</code> is <code>my-extension</code>.</p>
+<h3 id="show-a-list-in-the-side-panel"><a href="#show-a-list-in-the-side-panel">Show a list in the side panel</a></h3>
+<p>This lists every <code>TODO</code> in the project. Clicking one opens its line.</p>
+<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+  <span class="t-p">&quot;activationEvents&quot;</span>: [<span class="t-s">&quot;onProject&quot;</span>],
+  <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
+  <span class="t-p">&quot;contributes&quot;</span>: {
+    <span class="t-p">&quot;views&quot;</span>: [{ <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;my-extension.todos&quot;</span>, <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;To do&quot;</span>, <span class="t-p">&quot;icon&quot;</span>: <span class="t-s">&quot;check&quot;</span>, <span class="t-p">&quot;empty&quot;</span>: <span class="t-s">&quot;Open a project first.&quot;</span> }]
+  }
+}</code></pre></figure>
+<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { workspace, views } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+<span class="t-k">const</span> view = views.get(<span class="t-s">'my-extension.todos'</span>);
+
+<span class="t-k">async</span> <span class="t-k">function</span> refresh() {
+  <span class="t-k">const</span> found = [];
+  <span class="t-k">for</span> (<span class="t-k">const</span> file <span class="t-k">of</span> <span class="t-k">await</span> workspace.files(<span class="t-s">'**/*.tex'</span>)) {
+    (<span class="t-k">await</span> workspace.read(file)).split(<span class="t-s">'\n'</span>).forEach((text, i) =&gt; {
+      <span class="t-k">if</span> (text.includes(<span class="t-s">'TODO'</span>)) found.push({ label: text.trim(), detail: <span class="t-s">`${file}:${i + 1}`</span>, tone: <span class="t-s">'warning'</span>, file, line: i + <span class="t-n">1</span> });
+    });
+  }
+  <span class="t-k">await</span> view.setItems(found.length ? found : [{ label: <span class="t-s">'Nothing left to do'</span>, tone: <span class="t-s">'ok'</span> }]);
+  <span class="t-k">await</span> view.setBadge(found.length ? String(found.length) : <span class="t-s">''</span>);
+}
+
+<span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
+  subscriptions.push(workspace.onDidOpen(refresh), workspace.onDidSave(refresh));
+  <span class="t-k">return</span> refresh();
+};</code></pre></figure>
+<h3 id="design-your-own-panel"><a href="#design-your-own-panel">Design your own panel</a></h3>
+<p>When a list isn't enough, give the view the type <code>html</code>. Your page and your extension talk through messages.</p>
+<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+  <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.write&quot;</span>],
+  <span class="t-p">&quot;contributes&quot;</span>: {
+    <span class="t-p">&quot;views&quot;</span>: [{ <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;my-extension.table&quot;</span>, <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Table maker&quot;</span>, <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;html&quot;</span>, <span class="t-p">&quot;icon&quot;</span>: <span class="t-s">&quot;table&quot;</span> }]
+  }
+}</code></pre></figure>
+<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { editor, views } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+<span class="t-k">const</span> view = views.get(<span class="t-s">'my-extension.table'</span>);
+
+<span class="t-k">const</span> page = <span class="t-s">`
+  &lt;p&gt;Columns &lt;input id=&quot;columns&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;12&quot; value=&quot;3&quot;&gt;&lt;/p&gt;
+  &lt;button id=&quot;add&quot;&gt;Add table&lt;/button&gt;
+  &lt;script&gt;
+    document.getElementById('add').onclick = () =&gt;
+      paperkiln.postMessage({ columns: Number(document.getElementById('columns').value) });
+  &lt;/script&gt;`</span>;
+
+<span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
+  subscriptions.push(view.onMessage(({ columns }) =&gt; {
+    <span class="t-k">const</span> row = Array.from({ length: columns }, (_, i) =&gt; <span class="t-s">'${'</span> + (i + <span class="t-n">1</span>) + <span class="t-s">':cell}'</span>).join(<span class="t-s">' &amp; '</span>);
+    <span class="t-k">return</span> editor.insertSnippet(<span class="t-s">`\\\\begin{tabular}{${'l'.repeat(columns)}}\n  ${row} \\\\\\\\\n\\\\end{tabular}\n$0`</span>);
+  }));
+  <span class="t-k">return</span> view.setHtml(page);
+};</code></pre></figure>
+<p>Buttons and fields already look like the rest of Paperkiln. See <a href="#web-views">Web views</a> for the colours you can use.</p>
+<h3 id="give-the-agent-a-tool"><a href="#give-the-agent-a-tool">Give the agent a tool</a></h3>
+<p>The agent decides when to use your tool from its <code>description</code>, so say what it does and what it returns.</p>
+<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+  <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>, <span class="t-s">&quot;agent&quot;</span>],
+  <span class="t-p">&quot;contributes&quot;</span>: {
+    <span class="t-p">&quot;agentTools&quot;</span>: [{
+      <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;count_words&quot;</span>,
+      <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Counting words&quot;</span>,
+      <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Counts the words in one file of the project. Returns the number.&quot;</span>,
+      <span class="t-p">&quot;parameters&quot;</span>: {
+        <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;object&quot;</span>,
+        <span class="t-p">&quot;properties&quot;</span>: { <span class="t-p">&quot;file&quot;</span>: { <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;string&quot;</span>, <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Path such as chapters/intro.tex&quot;</span> } },
+        <span class="t-p">&quot;required&quot;</span>: [<span class="t-s">&quot;file&quot;</span>]
+      }
+    }]
+  }
+}</code></pre></figure>
+<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { agent, workspace } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+
+<span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
+  subscriptions.push(agent.registerTool(<span class="t-s">'count_words'</span>, <span class="t-k">async</span> ({ file }) =&gt; {
+    <span class="t-k">const</span> words = (<span class="t-k">await</span> workspace.read(file)).split(/\s+/).filter(Boolean).length;
+    <span class="t-k">return</span> <span class="t-s">`${file} has ${words} words.`</span>;
+  }));
+};</code></pre></figure>
+<h3 id="use-a-website"><a href="#use-a-website">Use a website</a></h3>
+<p>List each site in <code>permissions</code>. Requests to any other site are refused.</p>
+<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+  <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;network:api.crossref.org&quot;</span>],
+  <span class="t-p">&quot;contributes&quot;</span>: {
+    <span class="t-p">&quot;commands&quot;</span>: [{ <span class="t-p">&quot;command&quot;</span>: <span class="t-s">&quot;my-extension.find&quot;</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Find a paper&quot;</span> }]
+  }
+}</code></pre></figure>
+<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { commands, net, window } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+
+<span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
+  subscriptions.push(commands.register(<span class="t-s">'my-extension.find'</span>, <span class="t-k">async</span> () =&gt; {
+    <span class="t-k">const</span> title = <span class="t-k">await</span> window.input({ title: <span class="t-s">'Find a paper'</span>, placeholder: <span class="t-s">'Title'</span> });
+    <span class="t-k">if</span> (!title) <span class="t-k">return</span>;
+    <span class="t-k">const</span> response = <span class="t-k">await</span> net.fetch(<span class="t-s">'https://api.crossref.org/works?rows=10&amp;query.title='</span> + encodeURIComponent(title));
+    <span class="t-k">if</span> (!response.ok) { window.showError(<span class="t-s">'Crossref did not answer. Try again later.'</span>); <span class="t-k">return</span>; }
+    <span class="t-k">const</span> papers = (<span class="t-k">await</span> response.json()).message.items;
+    <span class="t-k">const</span> paper = <span class="t-k">await</span> window.pick(papers.map((p) =&gt; ({ label: (p.title || [<span class="t-s">'Untitled'</span>])[<span class="t-n">0</span>], detail: p.DOI })));
+    <span class="t-k">if</span> (paper) <span class="t-k">await</span> window.openExternal(<span class="t-s">'https://doi.org/'</span> + paper.detail);
+  }));
+};</code></pre></figure>
+<h3 id="add-templates-and-snippets-without-code"><a href="#add-templates-and-snippets-without-code">Add templates and snippets without code</a></h3>
+<p>Leave out <code>main</code>, <code>activationEvents</code> and <code>permissions</code>. Put each template in its own folder inside the extension.</p>
+<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+  <span class="t-p">&quot;contributes&quot;</span>: {
+    <span class="t-p">&quot;templates&quot;</span>: [{
+      <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Lab report&quot;</span>,
+      <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Title page, method, results and references&quot;</span>,
+      <span class="t-p">&quot;group&quot;</span>: <span class="t-s">&quot;My university&quot;</span>,
+      <span class="t-p">&quot;path&quot;</span>: <span class="t-s">&quot;templates/lab-report&quot;</span>,
+      <span class="t-p">&quot;folder&quot;</span>: <span class="t-s">&quot;lab-report&quot;</span>
+    }],
+    <span class="t-p">&quot;snippets&quot;</span>: [{
+      <span class="t-p">&quot;label&quot;</span>: <span class="t-s">&quot;units&quot;</span>,
+      <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;A number with its unit&quot;</span>,
+      <span class="t-p">&quot;body&quot;</span>: <span class="t-s">&quot;\\\\SI{${1:9.81}}{${2:\\\\metre\\\\per\\\\second\\\\squared}}$0&quot;</span>
+    }]
+  }
+}</code></pre></figure>
+<p>Typing <code>units</code> in the editor offers the snippet. Pressing <kbd>Tab</kbd> moves between the numbered places, and <code>$0</code> is where the cursor ends up. To get one LaTeX backslash, write four in JSON, because JSON and the snippet each use one to escape the other.</p>
+<h3 id="more-to-read"><a href="#more-to-read">More to read</a></h3>
+<p>The <a href="https://github.com/ijasah/Paperkiln/tree/main/extensions">three extensions that come from Paperkiln</a> are complete examples you can copy from:</p>
+<ul><li><strong>Submission Check</strong>: a list view, problems marked in the editor, settings and an agent tool</li><li><strong>Reference Check</strong>: a web view that looks things up online and edits files</li><li><strong>Submission Pack</strong>: templates and snippets, with no code</li></ul>
+<h2 id="the-packagejson-file"><a href="#the-packagejson-file">The package.json file</a></h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>name</code>, <code>publisher</code></td><td>Required. Lowercase letters, numbers and hyphens, up to 40 characters. Together they identify the extension, so don't change them later</td></tr><tr><td><code>version</code></td><td>Required. Such as <code>1.0.0</code></td></tr><tr><td><code>engines.paperkiln</code></td><td>Required. The oldest version it works with: <code>^1.3.0</code> or <code>&gt;=1.3.0</code></td></tr><tr><td><code>displayName</code>, <code>description</code></td><td>What people see in the marketplace</td></tr><tr><td><code>main</code></td><td>The file to run. Leave it out if there is no code</td></tr><tr><td><code>icon</code></td><td>A PNG, SVG or WebP in the folder, smaller than 300 KB</td></tr><tr><td><code>license</code>, <code>homepage</code></td><td>Shown on the extension's page. The homepage must start with <code>https://</code></td></tr><tr><td><code>permissions</code></td><td>What it may do. See <a href="#permissions">Permissions</a></td></tr><tr><td><code>activationEvents</code></td><td>When to start it. See <a href="#when-it-starts">When it starts</a></td></tr><tr><td><code>contributes</code></td><td>What it adds. See <a href="#what-it-can-add">What it can add</a></td></tr></tbody></table></div>
+<p>If the folder has a <code>README.md</code>, Paperkiln shows it on the extension's page.</p>
+<h3 id="permissions"><a href="#permissions">Permissions</a></h3>
+<p>People see these before they install. Ask for as few as you can: an update that asks for more needs their approval again.</p>
+<img class="shot" src="../assets/ext-permissions.webp?v=115d6a02" width="832" height="690" style="max-width:min(100%,416px)" alt="The window that asks before installing, with a list of what the extension will be able to do">
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Permission</th><th scope="col">Allows</th></tr></thead><tbody><tr><td><code>project.read</code></td><td>Reading the open project and the editor, and marking problems</td></tr><tr><td><code>project.write</code></td><td>Changing text files in the project</td></tr><tr><td><code>compile</code></td><td>Starting a build</td></tr><tr><td><code>agent</code></td><td>Giving the agent tools</td></tr><tr><td><code>network:api.example.com</code></td><td>HTTPS requests to that site. <code>network:*.example.com</code> covers every site under it, but not <code>example.com</code> itself</td></tr></tbody></table></div>
+<p>Commands, views, messages, settings and storage need no permission. An extension never gets Node.js, files outside the project, hidden files, or the API key for the agent.</p>
+<h3 id="when-it-starts"><a href="#when-it-starts">When it starts</a></h3>
+<p>An extension starts the first time someone uses one of its commands, views or agent tools. To start earlier, list one of these in <code>activationEvents</code>:</p>
+<ul><li><code>onProject</code>: a project is open</li><li><code>onFile:*.bib</code>: a file of that type is open</li><li><code>onStartup</code>: always. Avoid this if you can</li></ul>
+<h3 id="what-it-can-add"><a href="#what-it-can-add">What it can add</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">In <code>contributes</code></th><th scope="col">Fields</th></tr></thead><tbody><tr><td><code>commands</code></td><td><code>command</code> (must start with the extension's name and a dot), <code>title</code>, <code>icon</code>, <code>when</code></td></tr><tr><td><code>menus</code></td><td><code>editor/context</code>, <code>file/context</code>, <code>project</code> and <code>view/title</code>, each a list of <code>{ command, when }</code>. The file menu passes the file's path to the command. In <code>view/title</code>, add <code>view</code> to pick one view</td></tr><tr><td><code>keybindings</code></td><td><code>command</code>, <code>key</code> such as <code>ctrl+alt+c</code>, <code>when</code>. Paperkiln's own shortcuts win</td></tr><tr><td><code>views</code></td><td><code>id</code> (starts like a command), <code>name</code>, <code>icon</code>, <code>type</code> (<code>list</code> or <code>html</code>), and <code>empty</code> for the text to show with no content</td></tr><tr><td><code>configuration.properties</code></td><td>Settings with <code>type</code> (<code>boolean</code>, <code>string</code>, <code>number</code>), <code>title</code>, <code>description</code>, <code>default</code>, <code>enum</code>, <code>minimum</code>, <code>maximum</code></td></tr><tr><td><code>templates</code></td><td><code>name</code>, <code>description</code>, <code>group</code>, <code>path</code> (a folder with the project), <code>folder</code> (the suggested name)</td></tr><tr><td><code>snippets</code></td><td><code>label</code>, <code>description</code>, <code>body</code> with <code>${1:placeholders}</code>. The body can be a list of lines</td></tr><tr><td><code>agentTools</code></td><td><code>name</code>, <code>title</code>, <code>description</code> and <code>parameters</code> as a JSON Schema</td></tr></tbody></table></div>
+<p>Commands also appear in the command palette, <kbd>Ctrl+P</kbd>.</p>
+<p><strong>Conditions.</strong> <code>when</code> can use <code>projectOpen</code>, <code>pdfOpen</code>, <code>editorHasSelection</code> and <code>resourceExt</code>, combined with <code>&amp;&amp;</code>, <code>!</code>, <code>==</code> and <code>!=</code>. For example: <code>projectOpen &amp;&amp; resourceExt == bib</code>.</p>
+<p><strong>Icons.</strong> <code>agent</code> <code>search</code> <code>play</code> <code>file</code> <code>folder</code> <code>refresh</code> <code>download</code> <code>plus</code> <code>check</code> <code>settings</code> <code>ul</code> <code>ol</code> <code>image</code> <code>table</code> <code>quote</code> <code>layout</code> <code>find</code> <code>sync</code> <code>present</code> <code>link</code> <code>extensions</code></p>
+<h2 id="api-reference"><a href="#api-reference">API reference</a></h2>
+<p><code>require('paperkiln')</code> gives you the parts below.</p>
+<ul><li>Everything returns a promise, except <code>settings.get</code>, <code>views.get</code> and the functions that register something.</li><li>Functions whose names start with <code>on</code>, and the two that register something, return an object with <code>dispose()</code>. Put it in <code>subscriptions</code>.</li><li>File paths are relative to the project, such as <code>chapters/intro.tex</code>.</li><li>A call without the permission it needs is refused with an error that names the permission.</li></ul>
+<h3 id="commands"><a href="#commands">commands</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>register(id, fn)</code></td><td>Runs <code>fn</code> when someone uses the command. List it in <code>package.json</code> too</td></tr><tr><td><code>execute(id, ...args)</code></td><td>Runs one of your own commands</td></tr></tbody></table></div>
+<h3 id="window"><a href="#window">window</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>showMessage(text, ...buttons)</code></td><td>Shows a message with up to three buttons. Gives the one that was pressed</td></tr><tr><td><code>showError(text, ...buttons)</code></td><td>The same, for something that went wrong</td></tr><tr><td><code>input({ title, value, placeholder, action })</code></td><td>Asks for text. Gives <code>undefined</code> if cancelled. <code>action</code> is the button's label</td></tr><tr><td><code>pick(items, { placeholder })</code></td><td>Lets someone choose. Items are text or <code>{ label, detail }</code>. Gives the item, or <code>undefined</code></td></tr><tr><td><code>setStatus(text, { tooltip, command })</code></td><td>Shows text at the bottom of the window. Use <code>''</code> to remove it</td></tr><tr><td><code>openExternal(url)</code></td><td>Opens an <code>https</code> link in the browser, after asking</td></tr></tbody></table></div>
+<h3 id="editor"><a href="#editor">editor</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>getText()</code></td><td>The text of the open file</td><td><code>project.read</code></td></tr><tr><td><code>getActiveFile()</code></td><td>The path of the open file, or <code>null</code></td><td><code>project.read</code></td></tr><tr><td><code>getSelection()</code></td><td><code>{ text, startLine, startColumn, endLine, endColumn }</code></td><td><code>project.read</code></td></tr><tr><td><code>open(file, line)</code></td><td>Opens a file at a line</td><td><code>project.read</code></td></tr><tr><td><code>replaceSelection(text)</code></td><td>Replaces the selected text, or inserts at the cursor</td><td><code>project.write</code></td></tr><tr><td><code>insertSnippet(snippet)</code></td><td>Inserts text with <code>${1:places}</code> to fill in</td><td><code>project.write</code></td></tr><tr><td><code>onDidChangeActive(fn)</code></td><td>Another file was opened</td><td><code>project.read</code></td></tr><tr><td><code>onDidChangeText(fn)</code></td><td>The text changed. Waits until typing pauses</td><td><code>project.read</code></td></tr></tbody></table></div>
+<p><code>getText</code> and <code>getSelection</code> fail when no file is open, so check <code>getActiveFile</code> first.</p>
+<h3 id="workspace"><a href="#workspace">workspace</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>info()</code></td><td><code>{ name, mainFile, activeFile }</code>, or <code>null</code> with no project</td><td><code>project.read</code></td></tr><tr><td><code>files(pattern)</code></td><td>The paths that match, such as <code>**/*.tex</code>. Without a pattern, all of them</td><td><code>project.read</code></td></tr><tr><td><code>exists(file)</code></td><td>Whether the file is there</td><td><code>project.read</code></td></tr><tr><td><code>read(file)</code></td><td>The text, including edits that are not saved yet</td><td><code>project.read</code></td></tr><tr><td><code>write(file, text)</code></td><td>Changes or creates a text file. The old text goes to File history</td><td><code>project.write</code></td></tr><tr><td><code>onDidOpen(fn)</code></td><td>A project was opened or closed</td><td><code>project.read</code></td></tr><tr><td><code>onDidSave(fn)</code></td><td>A file was saved</td><td><code>project.read</code></td></tr></tbody></table></div>
+<h3 id="diagnostics"><a href="#diagnostics">diagnostics</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>set(file, problems)</code></td><td>Underlines problems in the editor. Replaces the earlier ones for that file</td><td><code>project.read</code></td></tr><tr><td><code>clear()</code></td><td>Removes all of them</td><td></td></tr></tbody></table></div>
+<p>A problem is <code>{ line, column, endColumn, message, severity }</code>. The severity is <code>error</code>, <code>warning</code> or <code>info</code>. Without columns, the whole line is marked.</p>
+<h3 id="build"><a href="#build">build</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>compile()</code></td><td>Builds the project. Gives <code>{ success, errors }</code>, where an error is <code>{ message, line, file }</code></td><td><code>compile</code></td></tr><tr><td><code>onDidCompile(fn)</code></td><td>A build finished. Without <code>project.read</code>, you only get <code>success</code></td><td></td></tr></tbody></table></div>
+<h3 id="views"><a href="#views">views</a></h3>
+<p><code>views.get(id)</code> gives you a view that is listed in <code>package.json</code>.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>setItems(items)</code></td><td>Fills a list view</td></tr><tr><td><code>setHtml(html)</code></td><td>Fills a web view</td></tr><tr><td><code>postMessage(data)</code></td><td>Sends data to the page in a web view</td></tr><tr><td><code>onMessage(fn)</code></td><td>Receives data from the page</td></tr><tr><td><code>onDidShow(fn)</code></td><td>Someone opened the view</td></tr><tr><td><code>setBadge(text)</code></td><td>Up to four characters on the icon. Use <code>''</code> to remove it</td></tr><tr><td><code>show()</code></td><td>Opens the view</td></tr></tbody></table></div>
+<p>An item in a list view can have:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>label</code>, <code>detail</code></td><td>The text, and a quieter note after it</td></tr><tr><td><code>tone</code></td><td><code>error</code>, <code>warning</code> or <code>ok</code> adds a coloured dot</td></tr><tr><td><code>file</code>, <code>line</code></td><td>Where a click goes</td></tr><tr><td><code>command</code>, <code>args</code></td><td>Runs one of your commands instead</td></tr><tr><td><code>children</code>, <code>open</code></td><td>A group of items, and whether it starts open</td></tr></tbody></table></div>
+<h3 id="agent"><a href="#agent">agent</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>registerTool(name, fn)</code></td><td>Runs <code>fn</code> with the agent's arguments. The agent reads what it returns</td><td><code>agent</code></td></tr></tbody></table></div>
+<h3 id="net"><a href="#net">net</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>fetch(url, { method, headers, body })</code></td><td>Gives <code>{ ok, status, url, headers, text(), json() }</code></td><td><code>network:</code> and the site</td></tr></tbody></table></div>
+<h3 id="storage-and-settings"><a href="#storage-and-settings">storage and settings</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>storage.get(key)</code>, <code>storage.set(key, value)</code></td><td>Keeps data between sessions, up to 2 MB in total. Uninstalling removes it</td></tr><tr><td><code>settings.get(key)</code></td><td>The value of a setting from <code>package.json</code></td></tr><tr><td><code>settings.onDidChange(fn)</code></td><td>Someone changed a setting</td></tr></tbody></table></div>
+<p>Storage is an ordinary file on the computer, so don't keep passwords in it.</p>
+<h3 id="web-views"><a href="#web-views">Web views</a></h3>
+<p>Inside the page, use <code>paperkiln.postMessage(data)</code> and <code>paperkiln.onMessage(fn)</code> to talk to your extension.</p>
+<p>Use the app's colours so the panel works in dark and light: <code>var(--text)</code>, <code>var(--muted)</code>, <code>var(--border)</code>, <code>var(--accent)</code>, <code>var(--danger)</code>, <code>var(--warn)</code> and <code>var(--ok)</code>. Add <code>class=&quot;quiet&quot;</code> to a button that isn't the main one.</p>
+<ul><li>A page has no internet access. Fetch in your extension and send the result over.</li><li>Files in your folder are available at <code>/file/</code>, for example <code>&lt;img src=&quot;/file/logo.png&quot;&gt;</code>.</li><li>Escape any text that comes from a file or a website before you put it in HTML.</li></ul>
+<h3 id="limits"><a href="#limits">Limits</a></h3>
+<ul><li><code>require</code> loads your own files and <code>paperkiln</code>. To use an npm package, bundle it into your <code>main</code> file first, for example with esbuild.</li><li>An extension that stops responding for about 15 seconds is closed.</li><li>A request can take 30 seconds, and the response can be up to 10 MB.</li><li>An agent tool has 90 seconds, and the agent reads the first 24,000 characters of its answer.</li><li>A package can be up to 30 MB.</li></ul>
+<h2 id="publish-it"><a href="#publish-it">Publish it</a></h2>
+<p>An extension has its own version number and can live in its own repository. Releasing it doesn't depend on a new version of Paperkiln.</p>
+<h3 id="1-pack-it"><a href="#1-pack-it">1. Pack it</a></h3>
+<p>Run these in PowerShell, inside the extension's folder:</p>
+<figure class="code"><figcaption>PowerShell</figcaption><pre tabindex="0"><code><span class="t-k">Compress-Archive</span> -Path * -DestinationPath ..\word-goal.zip</code></pre></figure>
+<figure class="code"><figcaption>PowerShell</figcaption><pre tabindex="0"><code><span class="t-k">Rename-Item</span> ..\word-goal.zip word-goal.pkext</code></pre></figure>
+<p>A <code>.pkext</code> file is a ZIP file with another name. Paperkiln installs either one.</p>
+<h3 id="2-share-the-file"><a href="#2-share-the-file">2. Share the file</a></h3>
+<p>Send the file to someone, or attach it to a GitHub release. They install it with <strong>Install from a file</strong> in the <strong>⋯</strong> menu of the Extensions panel. You don't need anyone's approval for this, but people have to install each update themselves.</p>
+<h3 id="3-list-it-in-the-marketplace"><a href="#3-list-it-in-the-marketplace">3. List it in the marketplace</a></h3>
+<p>In the marketplace, people can find your extension by searching, and they get an <strong>Update</strong> button when you release a new version.</p>
+<ol><li>Attach the <code>.pkext</code> file to a release in your GitHub repository.</li><li>Get its checksum:</li></ol>
+<figure class="code"><figcaption>PowerShell</figcaption><pre tabindex="0"><code>(<span class="t-k">Get-FileHash</span> ..\word-goal.pkext).Hash.ToLower()</code></pre></figure>
+<ol start="3"><li>Open a pull request to <a href="https://github.com/ijasah/Paperkiln">Paperkiln's repository</a> that adds your extension to <code>docs/extensions/community.json</code>. Create the file if it isn't there yet:</li></ol>
+<figure class="code"><figcaption>community.json</figcaption><pre tabindex="0"><code>[
+  {
+    <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;your-name.word-goal&quot;</span>,
+    <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Word Goal&quot;</span>,
+    <span class="t-p">&quot;publisher&quot;</span>: <span class="t-s">&quot;your-name&quot;</span>,
+    <span class="t-p">&quot;version&quot;</span>: <span class="t-s">&quot;1.0.0&quot;</span>,
+    <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Shows how far you are from your word goal.&quot;</span>,
+    <span class="t-p">&quot;keywords&quot;</span>: [<span class="t-s">&quot;words&quot;</span>, <span class="t-s">&quot;count&quot;</span>, <span class="t-s">&quot;goal&quot;</span>],
+    <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
+    <span class="t-p">&quot;url&quot;</span>: <span class="t-s">&quot;https://github.com/your-name/word-goal/releases/download/v1.0.0/word-goal.pkext&quot;</span>,
+    <span class="t-p">&quot;sha256&quot;</span>: <span class="t-s">&quot;the checksum from step 2&quot;</span>,
+    <span class="t-p">&quot;homepage&quot;</span>: <span class="t-s">&quot;https://github.com/your-name/word-goal&quot;</span>
+  }
+]</code></pre></figure>
+<p>The <code>id</code> is the publisher, a dot and the name. It must match the package, and so must the version. Paperkiln refuses a download whose checksum is different.</p>
+<p>The code is read before an extension is listed. It's easier to accept when it asks for few permissions and isn't minified.</p>
+<h3 id="release-an-update"><a href="#release-an-update">Release an update</a></h3>
+<ol><li>Raise <code>version</code> in <code>package.json</code> and pack it again.</li><li>Attach the new file to a new release. Don't replace the old one, or its checksum stops matching.</li><li>Open a pull request that changes <code>version</code>, <code>url</code> and <code>sha256</code>. If the permissions changed, change those too.</li></ol>
+<h3 id="choose-a-license"><a href="#choose-a-license">Choose a license</a></h3>
+<p>Your extension is yours, and it can have any license. Paperkiln has no payments or license checks, and anyone who has the file can read the code in it.</p>
+<h2 id="when-something-goes-wrong"><a href="#when-something-goes-wrong">When something goes wrong</a></h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>&quot;engines.paperkiln&quot; is missing</td><td>The folder is not an extension, or <code>package.json</code> has no <code>engines</code></td></tr><tr><td>The command must start with &quot;my-extension.&quot;</td><td>Begin every command and view <code>id</code> with your extension's <code>name</code></td></tr><tr><td>The extension did not register the command</td><td>Call <code>commands.register</code> in <code>activate</code>, with the same <code>id</code> as in <code>package.json</code></td></tr><tr><td><code>workspace.read</code> needs the &quot;project.read&quot; permission</td><td>Add it to <code>permissions</code>, then press <strong>Reload</strong></td></tr><tr><td>Cannot find a module</td><td><code>require</code> can't load npm packages or Node.js modules. Bundle what you need</td></tr><tr><td>Nothing happens when a project opens</td><td>Add <code>onProject</code> to <code>activationEvents</code></td></tr><tr><td>A shortcut does nothing</td><td>Paperkiln may use it already. The <strong>About</strong> tab says so</td></tr><tr><td>It stopped responding</td><td>Look for a loop that never ends. Use the extension again to restart it</td></tr><tr><td>The download does not match its checksum</td><td>The file changed after you made the checksum. Make it again</td></tr></tbody></table></div>
+<p>Still stuck? Look under <strong>Output</strong> first, then <a href="https://github.com/ijasah/Paperkiln/issues">open an issue</a>.</p>
+<h2 id="maintain-the-marketplace"><a href="#maintain-the-marketplace">Maintain the marketplace</a></h2>
+<p>This part is for people who look after Paperkiln's repository.</p>
+<ul><li><code>npm run extensions</code> packs everything in <code>extensions/</code> and writes the list that Paperkiln reads, including the entries in <code>community.json</code>. Push the <code>docs</code> folder to put it online. That doesn't release a new version of Paperkiln.</li><li><code>npm run guide</code> turns this file into the web page. Add <code>-- --wiki &lt;folder&gt;</code> to write the wiki pages as well.</li><li>Read an extension's code before you list it. One that can read a project and use the internet could send that text to the sites it asks for.</li></ul>
+<footer><a href="https://github.com/ijasah/Paperkiln/edit/main/docs/extensions/README.md">Suggest a change to this page</a></footer>
+  </main>
+</div>
+<script src="../assets/guide.js?v=f96296bc"></script>
+</body>
+</html>

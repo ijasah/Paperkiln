@@ -11,8 +11,8 @@ const hash = (file) => {
   return crypto.createHash('sha256').update(content).digest('hex').slice(0, 8);
 };
 // site.js goes first because the page carries its hash. Fonts keep plain addresses, which must match the ones in site.css.
-for (const file of ['assets/site.js', 'index.html']) {
+for (const file of ['assets/site.js', 'index.html', 'extensions/index.html']) {
   const target = path.join(__dirname, file);
   const text = fs.readFileSync(target, 'utf8');
-  fs.writeFileSync(target, text.replace(/(["'])(assets\/[\w-]+\.(?:webp|svg|css|js))(?:\?v=\w+)?\1/g, (_, quote, asset) => `${quote}${asset}?v=${hash(asset)}${quote}`));
+  fs.writeFileSync(target, text.replace(/(["'])((?:\.\.\/)?)(assets\/[\w-]+\.(?:webp|svg|css|js))(?:\?v=\w+)?\1/g, (_, quote, up, asset) => `${quote}${up}${asset}?v=${hash(asset)}${quote}`));
 }

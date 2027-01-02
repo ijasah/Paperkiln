@@ -1,0 +1,75 @@
+{
+  "extensions": [
+    {
+      "id": "paperkiln.reference-check",
+      "name": "Reference Check",
+      "publisher": "paperkiln",
+      "version": "1.0.0",
+      "description": "Looks up your bibliography on Crossref to find retracted papers, wrong DOIs and missing details.",
+      "homepage": "https://github.com/ijasah/Paperkiln",
+      "keywords": [
+        "bibliography",
+        "bib",
+        "doi",
+        "crossref",
+        "retraction",
+        "citations"
+      ],
+      "permissions": [
+        "project.read",
+        "project.write",
+        "network:api.crossref.org",
+        "agent"
+      ],
+      "url": "paperkiln.reference-check-1.0.0.pkext",
+      "sha256": "286a66c25ff4721ed212a2b37ac936ffbd0ffabb1b3207a29b6ae03d702a8746",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMzYjViYjUiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTcgMTdoMTJ2MTNjMCA2LTMgOS04IDEwTTM2IDE3aDExdjkiLz48cGF0aCBkPSJNMTcgMTd2MTNoMTIiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjM3IiByPSI3Ii8+PHBhdGggZD0iTTQ2IDQybDYgNiIvPjwvZz48L3N2Zz4K",
+      "readme": "# Reference Check\n\nLooks up each entry in your `.bib` files that has a DOI and tells you about:\n\n- **Retracted papers** and expressions of concern, with a link to the notice\n- **Wrong DOIs**: ones that do not exist or belong to another paper\n- **Missing details** such as volume, pages or year, which it can add for you\n\n## Your data\n\nIt sends the DOIs in your bibliography to api.crossref.org, a free service run by publishers. Your text, titles and name are not sent. Entries without a DOI are skipped.\n"
+    },
+    {
+      "id": "paperkiln.submission-check",
+      "name": "Submission Check",
+      "publisher": "paperkiln",
+      "version": "1.0.0",
+      "description": "Finds what reviewers notice first: leftover TODOs, broken references, missing captions and author names in a blind paper.",
+      "homepage": "https://github.com/ijasah/Paperkiln",
+      "keywords": [
+        "submit",
+        "checklist",
+        "review",
+        "blind",
+        "todo",
+        "proofread"
+      ],
+      "permissions": [
+        "project.read",
+        "agent"
+      ],
+      "url": "paperkiln.submission-check-1.0.0.pkext",
+      "sha256": "f1df4b1a68b1922070a707c983c2fb6dea1a3d1d6b1e72d67a2c92fa08ac449e",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyZjdkNWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTggMjBoMjhNMTggMzJoMTJNMTggNDRoOCIvPjxwYXRoIGQ9Ik0zMyA0MWw2IDYgMTEtMTMiLz48L2c+PC9zdmc+Cg==",
+      "readme": "# Submission Check\n\nReads your paper and lists what is worth fixing before you submit. Click a problem to jump to it. The list updates as you write.\n\n## What it looks for\n\n- References to labels that do not exist, citations missing from the bibliography, and labels or entries defined twice\n- Figures and tables without a caption, and images that are not in the project\n- TODO notes and placeholder text\n- Repeated words\n- An abstract over the limit you set\n- With **Blind review** on: author names, acknowledgements, \"our previous work\" and personal links\n\nThe agent can run the same check. Ask it to \"check the paper and fix what you can\".\n"
+    },
+    {
+      "id": "paperkiln.submission-pack",
+      "name": "Submission Pack",
+      "publisher": "paperkiln",
+      "version": "1.0.0",
+      "description": "Templates for the papers around your paper: response to reviewers, one-page rebuttal and supplementary material, with matching snippets.",
+      "homepage": "https://github.com/ijasah/Paperkiln",
+      "keywords": [
+        "template",
+        "rebuttal",
+        "reviewers",
+        "response",
+        "supplement",
+        "snippets"
+      ],
+      "permissions": [],
+      "url": "paperkiln.submission-pack-1.0.0.pkext",
+      "sha256": "98eb07286d0658410579e77957aec8802d90d5fa9532f97c64cb687acf55d2c3",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNhODU1MmYiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjIgMTZoMjB2MjRIMjJ6Ii8+PHBhdGggZD0iTTE2IDIzdjI1aDIwTTI4IDI0aDhNMjggMzFoOCIvPjwvZz48L3N2Zz4K",
+      "readme": "# Submission Pack\n\nThree templates, under **Submitting a paper** when you start from a template:\n\n- **Response to reviewers**: each comment in a box, your answer below it\n- **One-page rebuttal**: two tight columns\n- **Supplementary material**: everything numbered S1, S2, S3\n\nIt also adds snippets. Type one of these in a `.tex` file and press Enter: `point`, `contributions`, `dataavailability`, `conflict`, `subfigures`.\n\nThis extension contains no code.\n"
+    }
+  ]
+}
