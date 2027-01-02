@@ -452,6 +452,8 @@ async function callAgentModel(baseUrl, apiKey, model, messages, tools, { signal,
         const at = part.index ?? 0;
         const slot = calls[at] || (calls[at] = { id: '', type: 'function', function: { name: '', arguments: '' } });
         if (part.id) slot.id = part.id;
+        // Gemini rejects the next turn unless its thought_signature, carried here, comes back.
+        if (part.extra_content) slot.extra_content = part.extra_content;
         if (part.function?.name) slot.function.name += part.function.name;
         if (part.function?.arguments) slot.function.arguments += part.function.arguments;
       }
