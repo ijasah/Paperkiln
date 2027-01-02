@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- Made from README.md by scripts/build-guide.js. Change that file, then run "npm run guide". -->
+<!-- Made from README.md. Change that file, then run "node docs/build-guide.js". -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make a Paperkiln extension</title>
 <meta name="description" content="How to make, test and publish an extension for Paperkiln, with working examples and the full API reference.">
-<meta name="theme-color" content="#f3f5f9">
+<meta name="theme-color" content="#10131c">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Make a Paperkiln extension">
 <meta property="og:description" content="Working examples, the full API reference, and how to publish.">
@@ -15,35 +15,63 @@
 <link rel="canonical" href="https://ijasah.github.io/Paperkiln/extensions/">
 <link rel="icon" href="../assets/mark.svg?v=dd5da9c1" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/site.css?v=33924e50">
-<link rel="stylesheet" href="../assets/guide.css?v=9a2a6fb9">
+<link rel="stylesheet" href="../assets/guide.css?v=aad7e2a9">
 </head>
-<body class="guide">
+<body class="guide at-top">
 <a class="skip" href="#guide">Skip to the guide</a>
-<nav class="nav bar" aria-label="Main">
+<nav class="nav" aria-label="Main">
   <a class="brand" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 1h11.3L22 7.7V21.3A1.7 1.7 0 0 1 20.3 23H3.7A1.7 1.7 0 0 1 2 21.3V3A2 2 0 0 1 4 1z"/><path fill="#a9baff" d="M15.3 1 22 7.7h-5A1.7 1.7 0 0 1 15.3 6z"/><path fill="#ff8a35" d="M6.8 23v-6.8a5.2 5.2 0 0 1 10.4 0V23z"/></svg>Paperkiln</a>
+  <button class="find" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search the guide</span><kbd>Ctrl K</kbd></button>
   <a class="link" href="../">Home</a>
   <a class="link" href="https://github.com/ijasah/Paperkiln/tree/main/extensions">Examples</a>
   <a class="link" href="https://github.com/ijasah/Paperkiln">GitHub</a>
   <a class="get" href="https://github.com/ijasah/Paperkiln/releases/latest">Download</a>
 </nav>
+
+<header class="cover">
+  <div class="cover-inner">
+    <div>
+      <h1>Make a Paperkiln extension</h1>
+      <p>Add commands, side panels, templates, snippets and agent tools to Paperkiln. This guide takes you from an empty folder to a published extension.</p>
+      <div class="actions">
+        <a class="button" href="#your-first-extension">Make your first one</a>
+        <a class="text-link" href="#api-reference">API reference</a>
+      </div>
+      <p class="note">You need a recent version of Paperkiln (1.3.10 or newer) and a little JavaScript. An extension that only adds templates or snippets needs no code at all.</p>
+    </div>
+    <div class="demo" id="demo" hidden>
+      <div class="demo-tab"><span>main.tex</span></div>
+      <div class="demo-editor">
+        <pre aria-hidden="true"></pre>
+        <textarea aria-label="Try Word Goal: type here and the word count changes" spellcheck="false" autocapitalize="off" autocomplete="off">\section{Introduction}
+Most papers start as a few lines
+that nobody else will ever read.
+
+Keep typing here. Word Goal is the
+first extension in this guide, and
+it counts every word you add.
+</textarea>
+      </div>
+      <p class="demo-note" role="status" hidden><strong>Word Goal</strong><span></span></p>
+      <div class="demo-status"><span>Type above, then click the count</span><button type="button"></button></div>
+    </div>
+  </div>
+</header>
+
 <div class="page">
   <details class="contents-menu" open>
-    <summary>Contents</summary>
+    <summary><span>Contents</span><span class="here"></span></summary>
     <nav aria-label="Contents"><ul>
-<li><a href="#your-first-extension">Your first extension</a><ul><li><a href="#1-create-the-folder">Create the folder</a></li><li><a href="#2-load-it">Load it</a></li><li><a href="#3-change-it">Change it</a></li></ul></li>
-<li><a href="#recipes">Recipes</a><ul><li><a href="#show-a-list-in-the-side-panel">Show a list in the side panel</a></li><li><a href="#design-your-own-panel">Design your own panel</a></li><li><a href="#give-the-agent-a-tool">Give the agent a tool</a></li><li><a href="#use-a-website">Use a website</a></li><li><a href="#add-templates-and-snippets-without-code">Add templates and snippets without code</a></li><li><a href="#more-to-read">More to read</a></li></ul></li>
-<li><a href="#the-packagejson-file">The package.json file</a><ul><li><a href="#permissions">Permissions</a></li><li><a href="#when-it-starts">When it starts</a></li><li><a href="#what-it-can-add">What it can add</a></li></ul></li>
-<li><a href="#api-reference">API reference</a><ul><li><a href="#commands">commands</a></li><li><a href="#window">window</a></li><li><a href="#editor">editor</a></li><li><a href="#workspace">workspace</a></li><li><a href="#diagnostics">diagnostics</a></li><li><a href="#build">build</a></li><li><a href="#views">views</a></li><li><a href="#agent">agent</a></li><li><a href="#net">net</a></li><li><a href="#storage-and-settings">storage and settings</a></li><li><a href="#web-views">Web views</a></li><li><a href="#limits">Limits</a></li></ul></li>
-<li><a href="#publish-it">Publish it</a><ul><li><a href="#1-pack-it">Pack it</a></li><li><a href="#2-share-the-file">Share the file</a></li><li><a href="#3-list-it-in-the-marketplace">List it in the marketplace</a></li><li><a href="#release-an-update">Release an update</a></li><li><a href="#choose-a-license">Choose a license</a></li></ul></li>
+<li><a href="#your-first-extension">Your first extension</a><div><ul><li><a href="#1-create-the-folder">Create the folder</a></li><li><a href="#2-load-it">Load it</a></li><li><a href="#3-change-it">Change it</a></li></ul></div></li>
+<li><a href="#recipes">Recipes</a><div><ul><li><a href="#show-a-list-in-the-side-panel">Show a list in the side panel</a></li><li><a href="#design-your-own-panel">Design your own panel</a></li><li><a href="#give-the-agent-a-tool">Give the agent a tool</a></li><li><a href="#use-a-website">Use a website</a></li><li><a href="#add-templates-and-snippets-without-code">Add templates and snippets without code</a></li><li><a href="#more-to-read">More to read</a></li></ul></div></li>
+<li><a href="#the-packagejson-file">The package.json file</a><div><ul><li><a href="#permissions">Permissions</a></li><li><a href="#when-it-starts">When it starts</a></li><li><a href="#what-it-can-add">What it can add</a></li></ul></div></li>
+<li><a href="#api-reference">API reference</a><div><ul><li><a href="#commands">commands</a></li><li><a href="#window">window</a></li><li><a href="#editor">editor</a></li><li><a href="#workspace">workspace</a></li><li><a href="#diagnostics">diagnostics</a></li><li><a href="#build">build</a></li><li><a href="#views">views</a></li><li><a href="#agent">agent</a></li><li><a href="#net">net</a></li><li><a href="#storage-and-settings">storage and settings</a></li><li><a href="#web-views">Web views</a></li><li><a href="#limits">Limits</a></li></ul></div></li>
+<li><a href="#publish-it">Publish it</a><div><ul><li><a href="#1-pack-it">Pack it</a></li><li><a href="#2-share-the-file">Share the file</a></li><li><a href="#3-list-it-in-the-marketplace">List it in the marketplace</a></li><li><a href="#release-an-update">Release an update</a></li><li><a href="#choose-a-license">Choose a license</a></li></ul></div></li>
 <li><a href="#when-something-goes-wrong">When something goes wrong</a></li>
 <li><a href="#maintain-the-marketplace">Maintain the marketplace</a></li>
     </ul></nav>
   </details>
   <main id="guide">
-<h1>Make a Paperkiln extension</h1>
-<p>Add commands, side panels, templates, snippets and agent tools to Paperkiln. This guide takes you from an empty folder to a published extension.</p>
-<p>You need a recent version of Paperkiln (1.3.10 or newer) and a little JavaScript. An extension that only adds templates or snippets needs no code at all.</p>
-<img class="shot" src="../assets/ext-panel.webp?v=ce5f5d46" width="1640" height="900" style="max-width:min(100%,820px)" alt="The Submission Check extension listing problems in the side panel, with the same problems underlined in the editor">
 <h2 id="your-first-extension"><a href="#your-first-extension">Your first extension</a></h2>
 <p>You'll make <strong>Word Goal</strong>, which shows how close you are to a word count at the bottom of the window.</p>
 <h3 id="1-create-the-folder"><a href="#1-create-the-folder">1. Create the folder</a></h3>
@@ -60,10 +88,17 @@
   <span class="t-p">&quot;activationEvents&quot;</span>: [<span class="t-s">&quot;onProject&quot;</span>],
   <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
   <span class="t-p">&quot;contributes&quot;</span>: {
-    <span class="t-p">&quot;commands&quot;</span>: [{ <span class="t-p">&quot;command&quot;</span>: <span class="t-s">&quot;word-goal.show&quot;</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Show progress&quot;</span>, <span class="t-p">&quot;when&quot;</span>: <span class="t-s">&quot;projectOpen&quot;</span> }],
+    <span class="t-p">&quot;commands&quot;</span>: [
+      { <span class="t-p">&quot;command&quot;</span>: <span class="t-s">&quot;word-goal.show&quot;</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Show progress&quot;</span>, <span class="t-p">&quot;when&quot;</span>: <span class="t-s">&quot;projectOpen&quot;</span> }
+    ],
     <span class="t-p">&quot;configuration&quot;</span>: {
       <span class="t-p">&quot;properties&quot;</span>: {
-        <span class="t-p">&quot;goal&quot;</span>: { <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;number&quot;</span>, <span class="t-p">&quot;default&quot;</span>: <span class="t-n">3000</span>, <span class="t-p">&quot;minimum&quot;</span>: <span class="t-n">1</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Words to write&quot;</span> }
+        <span class="t-p">&quot;goal&quot;</span>: {
+          <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;number&quot;</span>,
+          <span class="t-p">&quot;default&quot;</span>: <span class="t-n">3000</span>,
+          <span class="t-p">&quot;minimum&quot;</span>: <span class="t-n">1</span>,
+          <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Words to write&quot;</span>
+        }
       }
     }
   }
@@ -74,7 +109,8 @@
 <span class="t-k">async</span> <span class="t-k">function</span> update() {
   <span class="t-k">if</span> (!(<span class="t-k">await</span> editor.getActiveFile())) <span class="t-k">return</span> <span class="t-n">0</span>;
   <span class="t-k">const</span> words = (<span class="t-k">await</span> editor.getText()).split(/\s+/).filter(Boolean).length;
-  <span class="t-k">await</span> window.setStatus(<span class="t-s">`${words} / ${settings.get('goal')}`</span>, { command: <span class="t-s">'word-goal.show'</span> });
+  <span class="t-k">const</span> goal = settings.get(<span class="t-s">'goal'</span>);
+  <span class="t-k">await</span> window.setStatus(<span class="t-s">`${words} / ${goal}`</span>, { command: <span class="t-s">'word-goal.show'</span> });
   <span class="t-k">return</span> words;
 }
 
@@ -101,61 +137,80 @@
 <p>Each recipe is a complete <code>main.js</code>, with the parts of <code>package.json</code> it needs. Keep the rest of <code>package.json</code> as in the first example. They all assume the extension's <code>name</code> is <code>my-extension</code>.</p>
 <h3 id="show-a-list-in-the-side-panel"><a href="#show-a-list-in-the-side-panel">Show a list in the side panel</a></h3>
 <p>This lists every <code>TODO</code> in the project. Clicking one opens its line.</p>
-<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+<div class="tabs"><figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
   <span class="t-p">&quot;activationEvents&quot;</span>: [<span class="t-s">&quot;onProject&quot;</span>],
   <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
   <span class="t-p">&quot;contributes&quot;</span>: {
-    <span class="t-p">&quot;views&quot;</span>: [{ <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;my-extension.todos&quot;</span>, <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;To do&quot;</span>, <span class="t-p">&quot;icon&quot;</span>: <span class="t-s">&quot;check&quot;</span>, <span class="t-p">&quot;empty&quot;</span>: <span class="t-s">&quot;Open a project first.&quot;</span> }]
+    <span class="t-p">&quot;views&quot;</span>: [{
+      <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;my-extension.todos&quot;</span>,
+      <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;To do&quot;</span>,
+      <span class="t-p">&quot;icon&quot;</span>: <span class="t-s">&quot;check&quot;</span>,
+      <span class="t-p">&quot;empty&quot;</span>: <span class="t-s">&quot;Open a project first.&quot;</span>
+    }]
   }
-}</code></pre></figure>
-<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { workspace, views } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+}</code></pre></figure><figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { workspace, views } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
 <span class="t-k">const</span> view = views.get(<span class="t-s">'my-extension.todos'</span>);
 
 <span class="t-k">async</span> <span class="t-k">function</span> refresh() {
   <span class="t-k">const</span> found = [];
   <span class="t-k">for</span> (<span class="t-k">const</span> file <span class="t-k">of</span> <span class="t-k">await</span> workspace.files(<span class="t-s">'**/*.tex'</span>)) {
-    (<span class="t-k">await</span> workspace.read(file)).split(<span class="t-s">'\n'</span>).forEach((text, i) =&gt; {
-      <span class="t-k">if</span> (text.includes(<span class="t-s">'TODO'</span>)) found.push({ label: text.trim(), detail: <span class="t-s">`${file}:${i + 1}`</span>, tone: <span class="t-s">'warning'</span>, file, line: i + <span class="t-n">1</span> });
+    <span class="t-k">const</span> lines = (<span class="t-k">await</span> workspace.read(file)).split(<span class="t-s">'\n'</span>);
+    lines.forEach((text, i) =&gt; {
+      <span class="t-k">if</span> (!text.includes(<span class="t-s">'TODO'</span>)) <span class="t-k">return</span>;
+      <span class="t-k">const</span> line = i + <span class="t-n">1</span>;
+      <span class="t-k">const</span> detail = <span class="t-s">`${file}:${line}`</span>;
+      found.push({ label: text.trim(), detail, tone: <span class="t-s">'warning'</span>, file, line });
     });
   }
-  <span class="t-k">await</span> view.setItems(found.length ? found : [{ label: <span class="t-s">'Nothing left to do'</span>, tone: <span class="t-s">'ok'</span> }]);
+  <span class="t-k">const</span> done = [{ label: <span class="t-s">'Nothing left to do'</span>, tone: <span class="t-s">'ok'</span> }];
+  <span class="t-k">await</span> view.setItems(found.length ? found : done);
   <span class="t-k">await</span> view.setBadge(found.length ? String(found.length) : <span class="t-s">''</span>);
 }
 
 <span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
   subscriptions.push(workspace.onDidOpen(refresh), workspace.onDidSave(refresh));
   <span class="t-k">return</span> refresh();
-};</code></pre></figure>
+};</code></pre></figure></div>
 <h3 id="design-your-own-panel"><a href="#design-your-own-panel">Design your own panel</a></h3>
 <p>When a list isn't enough, give the view the type <code>html</code>. Your page and your extension talk through messages.</p>
-<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+<div class="tabs"><figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
   <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.write&quot;</span>],
   <span class="t-p">&quot;contributes&quot;</span>: {
-    <span class="t-p">&quot;views&quot;</span>: [{ <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;my-extension.table&quot;</span>, <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Table maker&quot;</span>, <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;html&quot;</span>, <span class="t-p">&quot;icon&quot;</span>: <span class="t-s">&quot;table&quot;</span> }]
+    <span class="t-p">&quot;views&quot;</span>: [{
+      <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;my-extension.table&quot;</span>,
+      <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Table maker&quot;</span>,
+      <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;html&quot;</span>,
+      <span class="t-p">&quot;icon&quot;</span>: <span class="t-s">&quot;table&quot;</span>
+    }]
   }
-}</code></pre></figure>
-<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { editor, views } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+}</code></pre></figure><figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { editor, views } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
 <span class="t-k">const</span> view = views.get(<span class="t-s">'my-extension.table'</span>);
 
 <span class="t-k">const</span> page = <span class="t-s">`
   &lt;p&gt;Columns &lt;input id=&quot;columns&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;12&quot; value=&quot;3&quot;&gt;&lt;/p&gt;
   &lt;button id=&quot;add&quot;&gt;Add table&lt;/button&gt;
   &lt;script&gt;
+    const columns = document.getElementById('columns');
     document.getElementById('add').onclick = () =&gt;
-      paperkiln.postMessage({ columns: Number(document.getElementById('columns').value) });
+      paperkiln.postMessage({ columns: Number(columns.value) });
   &lt;/script&gt;`</span>;
 
 <span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
   subscriptions.push(view.onMessage(({ columns }) =&gt; {
-    <span class="t-k">const</span> row = Array.from({ length: columns }, (_, i) =&gt; <span class="t-s">'${'</span> + (i + <span class="t-n">1</span>) + <span class="t-s">':cell}'</span>).join(<span class="t-s">' &amp; '</span>);
-    <span class="t-k">return</span> editor.insertSnippet(<span class="t-s">`\\\\begin{tabular}{${'l'.repeat(columns)}}\n  ${row} \\\\\\\\\n\\\\end{tabular}\n$0`</span>);
+    <span class="t-k">const</span> cells = Array.from({ length: columns }, (_, i) =&gt; <span class="t-s">'${'</span> + (i + <span class="t-n">1</span>) + <span class="t-s">':cell}'</span>);
+    <span class="t-k">return</span> editor.insertSnippet([
+      <span class="t-s">'\\\\begin{tabular}{'</span> + <span class="t-s">'l'</span>.repeat(columns) + <span class="t-s">'}'</span>,
+      <span class="t-s">'  '</span> + cells.join(<span class="t-s">' &amp; '</span>) + <span class="t-s">' \\\\\\\\'</span>,
+      <span class="t-s">'\\\\end{tabular}'</span>,
+      <span class="t-s">'$0'</span>,
+    ].join(<span class="t-s">'\n'</span>));
   }));
   <span class="t-k">return</span> view.setHtml(page);
-};</code></pre></figure>
+};</code></pre></figure></div>
 <p>Buttons and fields already look like the rest of Paperkiln. See <a href="#web-views">Web views</a> for the colours you can use.</p>
 <h3 id="give-the-agent-a-tool"><a href="#give-the-agent-a-tool">Give the agent a tool</a></h3>
 <p>The agent decides when to use your tool from its <code>description</code>, so say what it does and what it returns.</p>
-<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+<div class="tabs"><figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
   <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>, <span class="t-s">&quot;agent&quot;</span>],
   <span class="t-p">&quot;contributes&quot;</span>: {
     <span class="t-p">&quot;agentTools&quot;</span>: [{
@@ -164,41 +219,48 @@
       <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Counts the words in one file of the project. Returns the number.&quot;</span>,
       <span class="t-p">&quot;parameters&quot;</span>: {
         <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;object&quot;</span>,
-        <span class="t-p">&quot;properties&quot;</span>: { <span class="t-p">&quot;file&quot;</span>: { <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;string&quot;</span>, <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Path such as chapters/intro.tex&quot;</span> } },
+        <span class="t-p">&quot;properties&quot;</span>: {
+          <span class="t-p">&quot;file&quot;</span>: { <span class="t-p">&quot;type&quot;</span>: <span class="t-s">&quot;string&quot;</span>, <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Path such as chapters/intro.tex&quot;</span> }
+        },
         <span class="t-p">&quot;required&quot;</span>: [<span class="t-s">&quot;file&quot;</span>]
       }
     }]
   }
-}</code></pre></figure>
-<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { agent, workspace } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+}</code></pre></figure><figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { agent, workspace } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
 
 <span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
   subscriptions.push(agent.registerTool(<span class="t-s">'count_words'</span>, <span class="t-k">async</span> ({ file }) =&gt; {
     <span class="t-k">const</span> words = (<span class="t-k">await</span> workspace.read(file)).split(/\s+/).filter(Boolean).length;
     <span class="t-k">return</span> <span class="t-s">`${file} has ${words} words.`</span>;
   }));
-};</code></pre></figure>
+};</code></pre></figure></div>
 <h3 id="use-a-website"><a href="#use-a-website">Use a website</a></h3>
 <p>List each site in <code>permissions</code>. Requests to any other site are refused.</p>
-<figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
+<div class="tabs"><figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
   <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;network:api.crossref.org&quot;</span>],
   <span class="t-p">&quot;contributes&quot;</span>: {
     <span class="t-p">&quot;commands&quot;</span>: [{ <span class="t-p">&quot;command&quot;</span>: <span class="t-s">&quot;my-extension.find&quot;</span>, <span class="t-p">&quot;title&quot;</span>: <span class="t-s">&quot;Find a paper&quot;</span> }]
   }
-}</code></pre></figure>
-<figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { commands, net, window } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+}</code></pre></figure><figure class="code"><figcaption>main.js</figcaption><pre tabindex="0"><code><span class="t-k">const</span> { commands, net, window } = <span class="t-k">require</span>(<span class="t-s">'paperkiln'</span>);
+<span class="t-k">const</span> API = <span class="t-s">'https://api.crossref.org/works?rows=10&amp;query.title='</span>;
 
 <span class="t-k">exports</span>.activate = ({ subscriptions }) =&gt; {
   subscriptions.push(commands.register(<span class="t-s">'my-extension.find'</span>, <span class="t-k">async</span> () =&gt; {
     <span class="t-k">const</span> title = <span class="t-k">await</span> window.input({ title: <span class="t-s">'Find a paper'</span>, placeholder: <span class="t-s">'Title'</span> });
     <span class="t-k">if</span> (!title) <span class="t-k">return</span>;
-    <span class="t-k">const</span> response = <span class="t-k">await</span> net.fetch(<span class="t-s">'https://api.crossref.org/works?rows=10&amp;query.title='</span> + encodeURIComponent(title));
-    <span class="t-k">if</span> (!response.ok) { window.showError(<span class="t-s">'Crossref did not answer. Try again later.'</span>); <span class="t-k">return</span>; }
+    <span class="t-k">const</span> response = <span class="t-k">await</span> net.fetch(API + encodeURIComponent(title));
+    <span class="t-k">if</span> (!response.ok) {
+      window.showError(<span class="t-s">'Crossref did not answer. Try again later.'</span>);
+      <span class="t-k">return</span>;
+    }
     <span class="t-k">const</span> papers = (<span class="t-k">await</span> response.json()).message.items;
-    <span class="t-k">const</span> paper = <span class="t-k">await</span> window.pick(papers.map((p) =&gt; ({ label: (p.title || [<span class="t-s">'Untitled'</span>])[<span class="t-n">0</span>], detail: p.DOI })));
+    <span class="t-k">const</span> paper = <span class="t-k">await</span> window.pick(papers.map((p) =&gt; ({
+      label: (p.title || [<span class="t-s">'Untitled'</span>])[<span class="t-n">0</span>],
+      detail: p.DOI,
+    })));
     <span class="t-k">if</span> (paper) <span class="t-k">await</span> window.openExternal(<span class="t-s">'https://doi.org/'</span> + paper.detail);
   }));
-};</code></pre></figure>
+};</code></pre></figure></div>
 <h3 id="add-templates-and-snippets-without-code"><a href="#add-templates-and-snippets-without-code">Add templates and snippets without code</a></h3>
 <p>Leave out <code>main</code>, <code>activationEvents</code> and <code>permissions</code>. Put each template in its own folder inside the extension.</p>
 <figure class="code"><figcaption>package.json</figcaption><pre tabindex="0"><code>{
@@ -219,7 +281,8 @@
 }</code></pre></figure>
 <p>Typing <code>units</code> in the editor offers the snippet. Pressing <kbd>Tab</kbd> moves between the numbered places, and <code>$0</code> is where the cursor ends up. To get one LaTeX backslash, write four in JSON, because JSON and the snippet each use one to escape the other.</p>
 <h3 id="more-to-read"><a href="#more-to-read">More to read</a></h3>
-<p>The <a href="https://github.com/ijasah/Paperkiln/tree/main/extensions">three extensions that come from Paperkiln</a> are complete examples you can copy from:</p>
+<p>The <a href="https://github.com/ijasah/Paperkiln/tree/main/extensions">three extensions that come from Paperkiln</a> are complete examples you can copy from. This is Submission Check at work:</p>
+<img class="shot" src="../assets/ext-panel.webp?v=ce5f5d46" width="1640" height="900" style="max-width:min(100%,820px)" alt="The Submission Check extension listing problems in the side panel, with the same problems underlined in the editor">
 <ul><li><strong>Submission Check</strong>: a list view, problems marked in the editor, settings and an agent tool</li><li><strong>Reference Check</strong>: a web view that looks things up online and edits files</li><li><strong>Submission Pack</strong>: templates and snippets, with no code</li></ul>
 <h2 id="the-packagejson-file"><a href="#the-packagejson-file">The package.json file</a></h2>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>name</code>, <code>publisher</code></td><td>Required. Lowercase letters, numbers and hyphens, up to 40 characters. Together they identify the extension, so don't change them later</td></tr><tr><td><code>version</code></td><td>Required. Such as <code>1.0.0</code></td></tr><tr><td><code>engines.paperkiln</code></td><td>Required. The oldest version it works with: <code>^1.3.0</code> or <code>&gt;=1.3.0</code></td></tr><tr><td><code>displayName</code>, <code>description</code></td><td>What people see in the marketplace</td></tr><tr><td><code>main</code></td><td>The file to run. Leave it out if there is no code</td></tr><tr><td><code>icon</code></td><td>A PNG, SVG or WebP in the folder, smaller than 300 KB</td></tr><tr><td><code>license</code>, <code>homepage</code></td><td>Shown on the extension's page. The homepage must start with <code>https://</code></td></tr><tr><td><code>permissions</code></td><td>What it may do. See <a href="#permissions">Permissions</a></td></tr><tr><td><code>activationEvents</code></td><td>When to start it. See <a href="#when-it-starts">When it starts</a></td></tr><tr><td><code>contributes</code></td><td>What it adds. See <a href="#what-it-can-add">What it can add</a></td></tr></tbody></table></div>
@@ -241,30 +304,30 @@
 <p><code>require('paperkiln')</code> gives you the parts below.</p>
 <ul><li>Everything returns a promise, except <code>settings.get</code>, <code>views.get</code> and the functions that register something.</li><li>Functions whose names start with <code>on</code>, and the two that register something, return an object with <code>dispose()</code>. Put it in <code>subscriptions</code>.</li><li>File paths are relative to the project, such as <code>chapters/intro.tex</code>.</li><li>A call without the permission it needs is refused with an error that names the permission.</li></ul>
 <h3 id="commands"><a href="#commands">commands</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>register(id, fn)</code></td><td>Runs <code>fn</code> when someone uses the command. List it in <code>package.json</code> too</td></tr><tr><td><code>execute(id, ...args)</code></td><td>Runs one of your own commands</td></tr></tbody></table></div>
+<dl class="api"><div id="commands-register"><dt><a href="#commands-register"><code><span>commands.</span><b>register</b><span>(id, fn)</span></code></a></dt><dd>Runs <code>fn</code> when someone uses the command. List it in <code>package.json</code> too</dd></div><div id="commands-execute"><dt><a href="#commands-execute"><code><span>commands.</span><b>execute</b><span>(id, ...args)</span></code></a></dt><dd>Runs one of your own commands</dd></div></dl>
 <h3 id="window"><a href="#window">window</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>showMessage(text, ...buttons)</code></td><td>Shows a message with up to three buttons. Gives the one that was pressed</td></tr><tr><td><code>showError(text, ...buttons)</code></td><td>The same, for something that went wrong</td></tr><tr><td><code>input({ title, value, placeholder, action })</code></td><td>Asks for text. Gives <code>undefined</code> if cancelled. <code>action</code> is the button's label</td></tr><tr><td><code>pick(items, { placeholder })</code></td><td>Lets someone choose. Items are text or <code>{ label, detail }</code>. Gives the item, or <code>undefined</code></td></tr><tr><td><code>setStatus(text, { tooltip, command })</code></td><td>Shows text at the bottom of the window. Use <code>''</code> to remove it</td></tr><tr><td><code>openExternal(url)</code></td><td>Opens an <code>https</code> link in the browser, after asking</td></tr></tbody></table></div>
+<dl class="api"><div id="window-showmessage"><dt><a href="#window-showmessage"><code><span>window.</span><b>showMessage</b><span>(text, ...buttons)</span></code></a></dt><dd>Shows a message with up to three buttons. Gives the one that was pressed</dd></div><div id="window-showerror"><dt><a href="#window-showerror"><code><span>window.</span><b>showError</b><span>(text, ...buttons)</span></code></a></dt><dd>The same, for something that went wrong</dd></div><div id="window-input"><dt><a href="#window-input"><code><span>window.</span><b>input</b><span>({ title, value, placeholder, action })</span></code></a></dt><dd>Asks for text. Gives <code>undefined</code> if cancelled. <code>action</code> is the button's label</dd></div><div id="window-pick"><dt><a href="#window-pick"><code><span>window.</span><b>pick</b><span>(items, { placeholder })</span></code></a></dt><dd>Lets someone choose. Items are text or <code>{ label, detail }</code>. Gives the item, or <code>undefined</code></dd></div><div id="window-setstatus"><dt><a href="#window-setstatus"><code><span>window.</span><b>setStatus</b><span>(text, { tooltip, command })</span></code></a></dt><dd>Shows text at the bottom of the window. Use <code>''</code> to remove it</dd></div><div id="window-openexternal"><dt><a href="#window-openexternal"><code><span>window.</span><b>openExternal</b><span>(url)</span></code></a></dt><dd>Opens an <code>https</code> link in the browser, after asking</dd></div></dl>
 <h3 id="editor"><a href="#editor">editor</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>getText()</code></td><td>The text of the open file</td><td><code>project.read</code></td></tr><tr><td><code>getActiveFile()</code></td><td>The path of the open file, or <code>null</code></td><td><code>project.read</code></td></tr><tr><td><code>getSelection()</code></td><td><code>{ text, startLine, startColumn, endLine, endColumn }</code></td><td><code>project.read</code></td></tr><tr><td><code>open(file, line)</code></td><td>Opens a file at a line</td><td><code>project.read</code></td></tr><tr><td><code>replaceSelection(text)</code></td><td>Replaces the selected text, or inserts at the cursor</td><td><code>project.write</code></td></tr><tr><td><code>insertSnippet(snippet)</code></td><td>Inserts text with <code>${1:places}</code> to fill in</td><td><code>project.write</code></td></tr><tr><td><code>onDidChangeActive(fn)</code></td><td>Another file was opened</td><td><code>project.read</code></td></tr><tr><td><code>onDidChangeText(fn)</code></td><td>The text changed. Waits until typing pauses</td><td><code>project.read</code></td></tr></tbody></table></div>
+<dl class="api"><div id="editor-gettext"><dt><a href="#editor-gettext"><code><span>editor.</span><b>getText</b><span>()</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>The text of the open file</dd></div><div id="editor-getactivefile"><dt><a href="#editor-getactivefile"><code><span>editor.</span><b>getActiveFile</b><span>()</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>The path of the open file, or <code>null</code></dd></div><div id="editor-getselection"><dt><a href="#editor-getselection"><code><span>editor.</span><b>getSelection</b><span>()</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd><code>{ text, startLine, startColumn, endLine, endColumn }</code></dd></div><div id="editor-open"><dt><a href="#editor-open"><code><span>editor.</span><b>open</b><span>(file, line)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>Opens a file at a line</dd></div><div id="editor-replaceselection"><dt><a href="#editor-replaceselection"><code><span>editor.</span><b>replaceSelection</b><span>(text)</span></code></a><span class="requires">needs <code>project.write</code></span></dt><dd>Replaces the selected text, or inserts at the cursor</dd></div><div id="editor-insertsnippet"><dt><a href="#editor-insertsnippet"><code><span>editor.</span><b>insertSnippet</b><span>(snippet)</span></code></a><span class="requires">needs <code>project.write</code></span></dt><dd>Inserts text with <code>${1:places}</code> to fill in</dd></div><div id="editor-ondidchangeactive"><dt><a href="#editor-ondidchangeactive"><code><span>editor.</span><b>onDidChangeActive</b><span>(fn)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>Another file was opened</dd></div><div id="editor-ondidchangetext"><dt><a href="#editor-ondidchangetext"><code><span>editor.</span><b>onDidChangeText</b><span>(fn)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>The text changed. Waits until typing pauses</dd></div></dl>
 <p><code>getText</code> and <code>getSelection</code> fail when no file is open, so check <code>getActiveFile</code> first.</p>
 <h3 id="workspace"><a href="#workspace">workspace</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>info()</code></td><td><code>{ name, mainFile, activeFile }</code>, or <code>null</code> with no project</td><td><code>project.read</code></td></tr><tr><td><code>files(pattern)</code></td><td>The paths that match, such as <code>**/*.tex</code>. Without a pattern, all of them</td><td><code>project.read</code></td></tr><tr><td><code>exists(file)</code></td><td>Whether the file is there</td><td><code>project.read</code></td></tr><tr><td><code>read(file)</code></td><td>The text, including edits that are not saved yet</td><td><code>project.read</code></td></tr><tr><td><code>write(file, text)</code></td><td>Changes or creates a text file. The old text goes to File history</td><td><code>project.write</code></td></tr><tr><td><code>onDidOpen(fn)</code></td><td>A project was opened or closed</td><td><code>project.read</code></td></tr><tr><td><code>onDidSave(fn)</code></td><td>A file was saved</td><td><code>project.read</code></td></tr></tbody></table></div>
+<dl class="api"><div id="workspace-info"><dt><a href="#workspace-info"><code><span>workspace.</span><b>info</b><span>()</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd><code>{ name, mainFile, activeFile }</code>, or <code>null</code> with no project</dd></div><div id="workspace-files"><dt><a href="#workspace-files"><code><span>workspace.</span><b>files</b><span>(pattern)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>The paths that match, such as <code>**/*.tex</code>. Without a pattern, all of them</dd></div><div id="workspace-exists"><dt><a href="#workspace-exists"><code><span>workspace.</span><b>exists</b><span>(file)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>Whether the file is there</dd></div><div id="workspace-read"><dt><a href="#workspace-read"><code><span>workspace.</span><b>read</b><span>(file)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>The text, including edits that are not saved yet</dd></div><div id="workspace-write"><dt><a href="#workspace-write"><code><span>workspace.</span><b>write</b><span>(file, text)</span></code></a><span class="requires">needs <code>project.write</code></span></dt><dd>Changes or creates a text file. The old text goes to File history</dd></div><div id="workspace-ondidopen"><dt><a href="#workspace-ondidopen"><code><span>workspace.</span><b>onDidOpen</b><span>(fn)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>A project was opened or closed</dd></div><div id="workspace-ondidsave"><dt><a href="#workspace-ondidsave"><code><span>workspace.</span><b>onDidSave</b><span>(fn)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>A file was saved</dd></div></dl>
 <h3 id="diagnostics"><a href="#diagnostics">diagnostics</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>set(file, problems)</code></td><td>Underlines problems in the editor. Replaces the earlier ones for that file</td><td><code>project.read</code></td></tr><tr><td><code>clear()</code></td><td>Removes all of them</td><td></td></tr></tbody></table></div>
+<dl class="api"><div id="diagnostics-set"><dt><a href="#diagnostics-set"><code><span>diagnostics.</span><b>set</b><span>(file, problems)</span></code></a><span class="requires">needs <code>project.read</code></span></dt><dd>Underlines problems in the editor. Replaces the earlier ones for that file</dd></div><div id="diagnostics-clear"><dt><a href="#diagnostics-clear"><code><span>diagnostics.</span><b>clear</b><span>()</span></code></a></dt><dd>Removes all of them</dd></div></dl>
 <p>A problem is <code>{ line, column, endColumn, message, severity }</code>. The severity is <code>error</code>, <code>warning</code> or <code>info</code>. Without columns, the whole line is marked.</p>
 <h3 id="build"><a href="#build">build</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>compile()</code></td><td>Builds the project. Gives <code>{ success, errors }</code>, where an error is <code>{ message, line, file }</code></td><td><code>compile</code></td></tr><tr><td><code>onDidCompile(fn)</code></td><td>A build finished. Without <code>project.read</code>, you only get <code>success</code></td><td></td></tr></tbody></table></div>
+<dl class="api"><div id="build-compile"><dt><a href="#build-compile"><code><span>build.</span><b>compile</b><span>()</span></code></a><span class="requires">needs <code>compile</code></span></dt><dd>Builds the project. Gives <code>{ success, errors }</code>, where an error is <code>{ message, line, file }</code></dd></div><div id="build-ondidcompile"><dt><a href="#build-ondidcompile"><code><span>build.</span><b>onDidCompile</b><span>(fn)</span></code></a></dt><dd>A build finished. Without <code>project.read</code>, you only get <code>success</code></dd></div></dl>
 <h3 id="views"><a href="#views">views</a></h3>
 <p><code>views.get(id)</code> gives you a view that is listed in <code>package.json</code>.</p>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>setItems(items)</code></td><td>Fills a list view</td></tr><tr><td><code>setHtml(html)</code></td><td>Fills a web view</td></tr><tr><td><code>postMessage(data)</code></td><td>Sends data to the page in a web view</td></tr><tr><td><code>onMessage(fn)</code></td><td>Receives data from the page</td></tr><tr><td><code>onDidShow(fn)</code></td><td>Someone opened the view</td></tr><tr><td><code>setBadge(text)</code></td><td>Up to four characters on the icon. Use <code>''</code> to remove it</td></tr><tr><td><code>show()</code></td><td>Opens the view</td></tr></tbody></table></div>
+<dl class="api"><div id="view-setitems"><dt><a href="#view-setitems"><code><span>view.</span><b>setItems</b><span>(items)</span></code></a></dt><dd>Fills a list view</dd></div><div id="view-sethtml"><dt><a href="#view-sethtml"><code><span>view.</span><b>setHtml</b><span>(html)</span></code></a></dt><dd>Fills a web view</dd></div><div id="view-postmessage"><dt><a href="#view-postmessage"><code><span>view.</span><b>postMessage</b><span>(data)</span></code></a></dt><dd>Sends data to the page in a web view</dd></div><div id="view-onmessage"><dt><a href="#view-onmessage"><code><span>view.</span><b>onMessage</b><span>(fn)</span></code></a></dt><dd>Receives data from the page</dd></div><div id="view-ondidshow"><dt><a href="#view-ondidshow"><code><span>view.</span><b>onDidShow</b><span>(fn)</span></code></a></dt><dd>Someone opened the view</dd></div><div id="view-setbadge"><dt><a href="#view-setbadge"><code><span>view.</span><b>setBadge</b><span>(text)</span></code></a></dt><dd>Up to four characters on the icon. Use <code>''</code> to remove it</dd></div><div id="view-show"><dt><a href="#view-show"><code><span>view.</span><b>show</b><span>()</span></code></a></dt><dd>Opens the view</dd></div></dl>
 <p>An item in a list view can have:</p>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>label</code>, <code>detail</code></td><td>The text, and a quieter note after it</td></tr><tr><td><code>tone</code></td><td><code>error</code>, <code>warning</code> or <code>ok</code> adds a coloured dot</td></tr><tr><td><code>file</code>, <code>line</code></td><td>Where a click goes</td></tr><tr><td><code>command</code>, <code>args</code></td><td>Runs one of your commands instead</td></tr><tr><td><code>children</code>, <code>open</code></td><td>A group of items, and whether it starts open</td></tr></tbody></table></div>
 <h3 id="agent"><a href="#agent">agent</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>registerTool(name, fn)</code></td><td>Runs <code>fn</code> with the agent's arguments. The agent reads what it returns</td><td><code>agent</code></td></tr></tbody></table></div>
+<dl class="api"><div id="agent-registertool"><dt><a href="#agent-registertool"><code><span>agent.</span><b>registerTool</b><span>(name, fn)</span></code></a><span class="requires">needs <code>agent</code></span></dt><dd>Runs <code>fn</code> with the agent's arguments. The agent reads what it returns</dd></div></dl>
 <h3 id="net"><a href="#net">net</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>fetch(url, { method, headers, body })</code></td><td>Gives <code>{ ok, status, url, headers, text(), json() }</code></td><td><code>network:</code> and the site</td></tr></tbody></table></div>
+<dl class="api"><div id="net-fetch"><dt><a href="#net-fetch"><code><span>net.</span><b>fetch</b><span>(url, { method, headers, body })</span></code></a><span class="requires">needs <code>network:</code> and the site</span></dt><dd>Gives <code>{ ok, status, url, headers, text(), json() }</code></dd></div></dl>
 <h3 id="storage-and-settings"><a href="#storage-and-settings">storage and settings</a></h3>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>storage.get(key)</code>, <code>storage.set(key, value)</code></td><td>Keeps data between sessions, up to 2 MB in total. Uninstalling removes it</td></tr><tr><td><code>settings.get(key)</code></td><td>The value of a setting from <code>package.json</code></td></tr><tr><td><code>settings.onDidChange(fn)</code></td><td>Someone changed a setting</td></tr></tbody></table></div>
+<dl class="api"><div id="storage-get"><dt><a href="#storage-get"><code><span>storage.</span><b>get</b><span>(key)</span></code> <code><span>storage.</span><b>set</b><span>(key, value)</span></code></a></dt><dd>Keeps data between sessions, up to 2 MB in total. Uninstalling removes it</dd></div><div id="settings-get"><dt><a href="#settings-get"><code><span>settings.</span><b>get</b><span>(key)</span></code></a></dt><dd>The value of a setting from <code>package.json</code></dd></div><div id="settings-ondidchange"><dt><a href="#settings-ondidchange"><code><span>settings.</span><b>onDidChange</b><span>(fn)</span></code></a></dt><dd>Someone changed a setting</dd></div></dl>
 <p>Storage is an ordinary file on the computer, so don't keep passwords in it.</p>
 <h3 id="web-views"><a href="#web-views">Web views</a></h3>
 <p>Inside the page, use <code>paperkiln.postMessage(data)</code> and <code>paperkiln.onMessage(fn)</code> to talk to your extension.</p>
@@ -286,20 +349,18 @@
 <ol><li>Attach the <code>.pkext</code> file to a release in your GitHub repository.</li><li>Get its checksum:</li></ol>
 <figure class="code"><figcaption>PowerShell</figcaption><pre tabindex="0"><code>(<span class="t-k">Get-FileHash</span> ..\word-goal.pkext).Hash.ToLower()</code></pre></figure>
 <ol start="3"><li>Open a pull request to <a href="https://github.com/ijasah/Paperkiln">Paperkiln's repository</a> that adds your extension to <code>docs/extensions/community.json</code>. Create the file if it isn't there yet:</li></ol>
-<figure class="code"><figcaption>community.json</figcaption><pre tabindex="0"><code>[
-  {
-    <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;your-name.word-goal&quot;</span>,
-    <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Word Goal&quot;</span>,
-    <span class="t-p">&quot;publisher&quot;</span>: <span class="t-s">&quot;your-name&quot;</span>,
-    <span class="t-p">&quot;version&quot;</span>: <span class="t-s">&quot;1.0.0&quot;</span>,
-    <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Shows how far you are from your word goal.&quot;</span>,
-    <span class="t-p">&quot;keywords&quot;</span>: [<span class="t-s">&quot;words&quot;</span>, <span class="t-s">&quot;count&quot;</span>, <span class="t-s">&quot;goal&quot;</span>],
-    <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
-    <span class="t-p">&quot;url&quot;</span>: <span class="t-s">&quot;https://github.com/your-name/word-goal/releases/download/v1.0.0/word-goal.pkext&quot;</span>,
-    <span class="t-p">&quot;sha256&quot;</span>: <span class="t-s">&quot;the checksum from step 2&quot;</span>,
-    <span class="t-p">&quot;homepage&quot;</span>: <span class="t-s">&quot;https://github.com/your-name/word-goal&quot;</span>
-  }
-]</code></pre></figure>
+<figure class="code"><figcaption>community.json</figcaption><pre tabindex="0"><code>[{
+  <span class="t-p">&quot;id&quot;</span>: <span class="t-s">&quot;your-name.word-goal&quot;</span>,
+  <span class="t-p">&quot;name&quot;</span>: <span class="t-s">&quot;Word Goal&quot;</span>,
+  <span class="t-p">&quot;publisher&quot;</span>: <span class="t-s">&quot;your-name&quot;</span>,
+  <span class="t-p">&quot;version&quot;</span>: <span class="t-s">&quot;1.0.0&quot;</span>,
+  <span class="t-p">&quot;description&quot;</span>: <span class="t-s">&quot;Shows how far you are from your word goal.&quot;</span>,
+  <span class="t-p">&quot;keywords&quot;</span>: [<span class="t-s">&quot;words&quot;</span>, <span class="t-s">&quot;count&quot;</span>, <span class="t-s">&quot;goal&quot;</span>],
+  <span class="t-p">&quot;permissions&quot;</span>: [<span class="t-s">&quot;project.read&quot;</span>],
+  <span class="t-p">&quot;url&quot;</span>: <span class="t-s">&quot;https://github.com/your-name/word-goal/releases/download/v1.0.0/word-goal.pkext&quot;</span>,
+  <span class="t-p">&quot;sha256&quot;</span>: <span class="t-s">&quot;the checksum from step 2&quot;</span>,
+  <span class="t-p">&quot;homepage&quot;</span>: <span class="t-s">&quot;https://github.com/your-name/word-goal&quot;</span>
+}]</code></pre></figure>
 <p>The <code>id</code> is the publisher, a dot and the name. It must match the package, and so must the version. Paperkiln refuses a download whose checksum is different.</p>
 <p>The code is read before an extension is listed. It's easier to accept when it asks for few permissions and isn't minified.</p>
 <h3 id="release-an-update"><a href="#release-an-update">Release an update</a></h3>
@@ -311,10 +372,20 @@
 <p>Still stuck? Look under <strong>Output</strong> first, then <a href="https://github.com/ijasah/Paperkiln/issues">open an issue</a>.</p>
 <h2 id="maintain-the-marketplace"><a href="#maintain-the-marketplace">Maintain the marketplace</a></h2>
 <p>This part is for people who look after Paperkiln's repository.</p>
-<ul><li><code>npm run extensions</code> packs everything in <code>extensions/</code> and writes the list that Paperkiln reads, including the entries in <code>community.json</code>. Push the <code>docs</code> folder to put it online. That doesn't release a new version of Paperkiln.</li><li><code>npm run guide</code> turns this file into the web page. Add <code>-- --wiki &lt;folder&gt;</code> to write the wiki pages as well.</li><li>Read an extension's code before you list it. One that can read a project and use the internet could send that text to the sites it asks for.</li></ul>
-<footer><a href="https://github.com/ijasah/Paperkiln/edit/main/docs/extensions/README.md">Suggest a change to this page</a></footer>
+<ul><li><code>npm run extensions</code> packs everything in <code>extensions/</code> and writes the list that Paperkiln reads, including the entries in <code>community.json</code>. Push the <code>docs</code> folder to put it online. That doesn't release a new version of Paperkiln.</li><li><code>node docs/build-guide.js</code> turns this file into the web page.</li><li>Read an extension's code before you list it. One that can read a project and use the internet could send that text to the sites it asks for.</li></ul>
+<footer>
+  <a href="https://github.com/ijasah/Paperkiln/edit/main/docs/extensions/README.md">Suggest a change to this page</a>
+  <a href="https://github.com/ijasah/Paperkiln/issues">Report a problem</a>
+  <a href="../">About Paperkiln</a>
+</footer>
   </main>
 </div>
-<script src="../assets/guide.js?v=f96296bc"></script>
+
+<dialog class="search" aria-label="Search the guide">
+  <input type="search" placeholder="Search the guide" aria-label="Search the guide" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" spellcheck="false">
+  <ul id="results" role="listbox" aria-label="Results"></ul>
+  <p hidden></p>
+</dialog>
+<script src="../assets/guide.js?v=061f63f0"></script>
 </body>
 </html>

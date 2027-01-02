@@ -4,8 +4,6 @@ Add commands, side panels, templates, snippets and agent tools to Paperkiln. Thi
 
 You need a recent version of Paperkiln (1.3.10 or newer) and a little JavaScript. An extension that only adds templates or snippets needs no code at all.
 
-![The Submission Check extension listing problems in the side panel, with the same problems underlined in the editor](../assets/ext-panel.webp)
-
 ## Your first extension
 
 You'll make **Word Goal**, which shows how close you are to a word count at the bottom of the window.
@@ -28,10 +26,17 @@ The first file, `package.json`, says what the extension is called, what it may d
   "activationEvents": ["onProject"],
   "permissions": ["project.read"],
   "contributes": {
-    "commands": [{ "command": "word-goal.show", "title": "Show progress", "when": "projectOpen" }],
+    "commands": [
+      { "command": "word-goal.show", "title": "Show progress", "when": "projectOpen" }
+    ],
     "configuration": {
       "properties": {
-        "goal": { "type": "number", "default": 3000, "minimum": 1, "title": "Words to write" }
+        "goal": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 1,
+          "title": "Words to write"
+        }
       }
     }
   }
@@ -46,7 +51,8 @@ const { commands, editor, settings, window } = require('paperkiln');
 async function update() {
   if (!(await editor.getActiveFile())) return 0;
   const words = (await editor.getText()).split(/\s+/).filter(Boolean).length;
-  await window.setStatus(`${words} / ${settings.get('goal')}`, { command: 'word-goal.show' });
+  const goal = settings.get('goal');
+  await window.setStatus(`${words} / ${goal}`, { command: 'word-goal.show' });
   return words;
 }
 
@@ -93,7 +99,12 @@ This lists every `TODO` in the project. Clicking one opens its line.
   "activationEvents": ["onProject"],
   "permissions": ["project.read"],
   "contributes": {
-    "views": [{ "id": "my-extension.todos", "name": "To do", "icon": "check", "empty": "Open a project first." }]
+    "views": [{
+      "id": "my-extension.todos",
+      "name": "To do",
+      "icon": "check",
+      "empty": "Open a project first."
+    }]
   }
 }
 ```
@@ -105,11 +116,16 @@ const view = views.get('my-extension.todos');
 async function refresh() {
   const found = [];
   for (const file of await workspace.files('**/*.tex')) {
-    (await workspace.read(file)).split('\n').forEach((text, i) => {
-      if (text.includes('TODO')) found.push({ label: text.trim(), detail: `${file}:${i + 1}`, tone: 'warning', file, line: i + 1 });
+    const lines = (await workspace.read(file)).split('\n');
+    lines.forEach((text, i) => {
+      if (!text.includes('TODO')) return;
+      const line = i + 1;
+      const detail = `${file}:${line}`;
+      found.push({ label: text.trim(), detail, tone: 'warning', file, line });
     });
   }
-  await view.setItems(found.length ? found : [{ label: 'Nothing left to do', tone: 'ok' }]);
+  const done = [{ label: 'Nothing left to do', tone: 'ok' }];
+  await view.setItems(found.length ? found : done);
   await view.setBadge(found.length ? String(found.length) : '');
 }
 
@@ -127,7 +143,12 @@ When a list isn't enough, give the view the type `html`. Your page and your exte
 {
   "permissions": ["project.write"],
   "contributes": {
-    "views": [{ "id": "my-extension.table", "name": "Table maker", "type": "html", "icon": "table" }]
+    "views": [{
+      "id": "my-extension.table",
+      "name": "Table maker",
+      "type": "html",
+      "icon": "table"
+    }]
   }
 }
 ```
@@ -140,14 +161,20 @@ const page = `
   <p>Columns <input id="columns" type="number" min="1" max="12" value="3"></p>
   <button id="add">Add table</button>
   <script>
+    const columns = document.getElementById('columns');
     document.getElementById('add').onclick = () =>
-      paperkiln.postMessage({ columns: Number(document.getElementById('columns').value) });
+      paperkiln.postMessage({ columns: Number(columns.value) });
   </script>`;
 
 exports.activate = ({ subscriptions }) => {
   subscriptions.push(view.onMessage(({ columns }) => {
-    const row = Array.from({ length: columns }, (_, i) => '${' + (i + 1) + ':cell}').join(' & ');
-    return editor.insertSnippet(`\\\\begin{tabular}{${'l'.repeat(columns)}}\n  ${row} \\\\\\\\\n\\\\end{tabular}\n$0`);
+    const cells = Array.from({ length: columns }, (_, i) => '${' + (i + 1) + ':cell}');
+    return editor.insertSnippet([
+      '\\\\begin{tabular}{' + 'l'.repeat(columns) + '}',
+      '  ' + cells.join(' & ') + ' \\\\\\\\',
+      '\\\\end{tabular}',
+      '$0',
+    ].join('\n'));
   }));
   return view.setHtml(page);
 };
@@ -169,7 +196,9 @@ The agent decides when to use your tool from its `description`, so say what it d
       "description": "Counts the words in one file of the project. Returns the number.",
       "parameters": {
         "type": "object",
-        "properties": { "file": { "type": "string", "description": "Path such as chapters/intro.tex" } },
+        "properties": {
+          "file": { "type": "string", "description": "Path such as chapters/intro.tex" }
+        },
         "required": ["file"]
       }
     }]
@@ -203,15 +232,22 @@ List each site in `permissions`. Requests to any other site are refused.
 
 ```js
 const { commands, net, window } = require('paperkiln');
+const API = 'https://api.crossref.org/works?rows=10&query.title=';
 
 exports.activate = ({ subscriptions }) => {
   subscriptions.push(commands.register('my-extension.find', async () => {
     const title = await window.input({ title: 'Find a paper', placeholder: 'Title' });
     if (!title) return;
-    const response = await net.fetch('https://api.crossref.org/works?rows=10&query.title=' + encodeURIComponent(title));
-    if (!response.ok) { window.showError('Crossref did not answer. Try again later.'); return; }
+    const response = await net.fetch(API + encodeURIComponent(title));
+    if (!response.ok) {
+      window.showError('Crossref did not answer. Try again later.');
+      return;
+    }
     const papers = (await response.json()).message.items;
-    const paper = await window.pick(papers.map((p) => ({ label: (p.title || ['Untitled'])[0], detail: p.DOI })));
+    const paper = await window.pick(papers.map((p) => ({
+      label: (p.title || ['Untitled'])[0],
+      detail: p.DOI,
+    })));
     if (paper) await window.openExternal('https://doi.org/' + paper.detail);
   }));
 };
@@ -244,7 +280,9 @@ Typing `units` in the editor offers the snippet. Pressing `Tab` moves between th
 
 ### More to read
 
-The [three extensions that come from Paperkiln](https://github.com/ijasah/Paperkiln/tree/main/extensions) are complete examples you can copy from:
+The [three extensions that come from Paperkiln](https://github.com/ijasah/Paperkiln/tree/main/extensions) are complete examples you can copy from. This is Submission Check at work:
+
+![The Submission Check extension listing problems in the side panel, with the same problems underlined in the editor](../assets/ext-panel.webp)
 
 - **Submission Check**: a list view, problems marked in the editor, settings and an agent tool
 - **Reference Check**: a web view that looks things up online and edits files
@@ -480,20 +518,18 @@ In the marketplace, people can find your extension by searching, and they get an
 3. Open a pull request to [Paperkiln's repository](https://github.com/ijasah/Paperkiln) that adds your extension to `docs/extensions/community.json`. Create the file if it isn't there yet:
 
 ```json
-[
-  {
-    "id": "your-name.word-goal",
-    "name": "Word Goal",
-    "publisher": "your-name",
-    "version": "1.0.0",
-    "description": "Shows how far you are from your word goal.",
-    "keywords": ["words", "count", "goal"],
-    "permissions": ["project.read"],
-    "url": "https://github.com/your-name/word-goal/releases/download/v1.0.0/word-goal.pkext",
-    "sha256": "the checksum from step 2",
-    "homepage": "https://github.com/your-name/word-goal"
-  }
-]
+[{
+  "id": "your-name.word-goal",
+  "name": "Word Goal",
+  "publisher": "your-name",
+  "version": "1.0.0",
+  "description": "Shows how far you are from your word goal.",
+  "keywords": ["words", "count", "goal"],
+  "permissions": ["project.read"],
+  "url": "https://github.com/your-name/word-goal/releases/download/v1.0.0/word-goal.pkext",
+  "sha256": "the checksum from step 2",
+  "homepage": "https://github.com/your-name/word-goal"
+}]
 ```
 
 The `id` is the publisher, a dot and the name. It must match the package, and so must the version. Paperkiln refuses a download whose checksum is different.
@@ -531,5 +567,5 @@ Still stuck? Look under **Output** first, then [open an issue](https://github.co
 This part is for people who look after Paperkiln's repository.
 
 - `npm run extensions` packs everything in `extensions/` and writes the list that Paperkiln reads, including the entries in `community.json`. Push the `docs` folder to put it online. That doesn't release a new version of Paperkiln.
-- `npm run guide` turns this file into the web page. Add `-- --wiki <folder>` to write the wiki pages as well.
+- `node docs/build-guide.js` turns this file into the web page.
 - Read an extension's code before you list it. One that can read a project and use the internet could send that text to the sites it asks for.
