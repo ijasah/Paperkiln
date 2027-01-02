@@ -27,6 +27,11 @@
 - File history on your own disk, with compare and restore
 - Word count, outline, command palette, autosave, dark and light themes
 
+**Extensions**
+
+- Add commands, side panels, templates, snippets and agent tools from the marketplace (`Ctrl+Shift+X`), or [make your own](https://ijasah.github.io/Paperkiln/extensions/)
+- Each extension runs apart from the editor, and can only do what you approve when you install it
+
 **Building and the PDF**
 
 - pdfLaTeX, XeLaTeX and LuaLaTeX with your own TeX installation, and optional building as you type
@@ -41,7 +46,7 @@
 
 ### 1. Prerequisites
 
-- **Node.js** (v18 or newer) — [nodejs.org](https://nodejs.org)
+- **Node.js** (v22.12 or newer) — [nodejs.org](https://nodejs.org)
 - **A LaTeX distribution** — install one of these (required to compile `.tex` → `.pdf`):
   - **Windows:** MiKTeX or TeX Live
   - **macOS:** MacTeX
@@ -131,6 +136,7 @@ Paperkiln currently uses a native OpenAI-compatible tool loop in the Electron ma
 | `Ctrl+S` | Save current file |
 | `Ctrl+O` | Open project folder |
 | `Ctrl+Shift+A` | Open Paperkiln Agent |
+| `Ctrl+Shift+X` | Extensions |
 | `Ctrl+scroll` | Zoom the PDF |
 
 ## Project Structure
@@ -141,12 +147,17 @@ paperkiln/
 ├── updater.js            # Checks for and installs new versions
 ├── migrate.js            # Brings settings over from LeafCraft
 ├── workbench.js          # PDF sync, file history, spelling, reference lookup
+├── extensions.js         # Installs and runs extensions, and checks their permissions
+├── extension-manifest.js # Reads an extension's package.json
+├── extension-host/       # The isolated page and worker that extensions run in
+├── extensions/           # Extensions made here
 ├── preload.js            # Secure context bridge (contextBridge)
 ├── package.json          # App manifest & scripts
 ├── renderer/
 │   ├── index.html        # UI layout
 │   ├── main.js           # Renderer logic (editor, file tree, compile, preview)
 │   ├── tools.js          # Writing tools (find, search, math preview, fixes, presenting)
+│   ├── extensions.js     # Side rail, marketplace and everything extensions show
 │   ├── templates.js      # Project templates
 │   └── styles.css        # Custom styles
 ├── scripts/              # Icons and the Windows installer
@@ -157,7 +168,7 @@ paperkiln/
 
 - **Main process** (`electron-main.js`) exposes safe APIs via `contextBridge` and `ipcMain`. It handles LaTeX compilation using Node `child_process` to spawn `pdflatex`/`xelatex`/`lualatex` locally.
 - **Renderer** (`renderer/main.js`) initializes Monaco Editor, renders the project file tree, manages tabs, talks to PDF.js for preview rendering, and parses compile logs for errors.
-- **No Paperkiln server, account or tracking.** Projects stay on your disk. File history is kept in the app's data folder, up to 80 versions per file. The app contacts GitHub to check for updates, your chosen provider when you use the agent, and doi.org, arXiv or Crossref when you look up a reference.
+- **No Paperkiln server, account or tracking.** Projects stay on your disk. File history is kept in the app's data folder, up to 80 versions per file. The app contacts GitHub to check for updates, your chosen provider when you use the agent, and doi.org, arXiv or Crossref when you look up a reference. It reads the extension list from GitHub when you open Extensions, and at start if you installed any from it. Extensions can contact only the sites you approved.
 
 ## Building for Distribution
 

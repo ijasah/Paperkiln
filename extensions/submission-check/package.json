@@ -1,0 +1,35 @@
+{
+  "name": "submission-check",
+  "publisher": "paperkiln",
+  "displayName": "Submission Check",
+  "version": "1.0.0",
+  "description": "Finds what reviewers notice first: leftover TODOs, broken references, missing captions and author names in a blind paper.",
+  "license": "MIT",
+  "homepage": "https://github.com/ijasah/Paperkiln",
+  "icon": "icon.svg",
+  "keywords": ["submit", "checklist", "review", "blind", "todo", "proofread"],
+  "engines": { "paperkiln": "^1.3.0" },
+  "main": "main.js",
+  "permissions": ["project.read", "agent"],
+  "contributes": {
+    "commands": [
+      { "command": "submission-check.run", "title": "Check the paper", "icon": "refresh", "when": "projectOpen" }
+    ],
+    "menus": {
+      "view/title": [{ "command": "submission-check.run", "view": "submission-check.results" }],
+      "project": [{ "command": "submission-check.run" }]
+    },
+    "keybindings": [{ "command": "submission-check.run", "key": "ctrl+alt+c" }],
+    "views": [{ "id": "submission-check.results", "name": "Submission Check", "icon": "check", "empty": "Open a project to check it." }],
+    "configuration": {
+      "properties": {
+        "blind": { "type": "boolean", "default": false, "title": "Blind review", "description": "Also look for names, thanks and links that give the authors away." },
+        "abstractWords": { "type": "number", "default": 250, "minimum": 0, "maximum": 2000, "title": "Longest abstract, in words", "description": "Use 0 for no limit." },
+        "unused": { "type": "boolean", "default": true, "title": "Report references that are never cited" }
+      }
+    },
+    "agentTools": [
+      { "name": "check_submission", "title": "Checking the submission", "description": "Check the open paper for leftover TODOs, undefined references and citations, missing captions or images, repeated words, abstract length and, if enabled, text that breaks blind review. Returns one problem per line with file and line." }
+    ]
+  }
+}

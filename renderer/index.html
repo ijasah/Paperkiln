@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-eval'; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: blob:; connect-src 'self' file: blob: data:; worker-src 'self' file: blob: data:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-eval'; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: blob:; connect-src 'self' file: blob: data:; worker-src 'self' file: blob: data:; frame-src pk-view:" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Paperkiln</title>
   <link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans-flex/index.css" />
@@ -49,6 +49,10 @@
     <symbol id="i-find" viewBox="0 0 24 24"><path d="M4 6h16M4 11h6M4 16h5M15.500 18a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM21 20l-3-3"/></symbol>
     <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></symbol>
     <symbol id="i-present" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
+    <symbol id="i-extensions" viewBox="0 0 24 24"><path d="M5 4h5a1 1 0 0 1 1 1v6H4V5a1 1 0 0 1 1-1zM4 11h7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM11 13h7a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-7zM17.500 3.200l3.300 3.300-3.300 3.300-3.300-3.300z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="2.600" d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.500 0l1 1a1.800 1.800 0 0 1 0 2.500L8.500 19zM14 6.500l3.500 3.500"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM4 12h16M12 4c2.500 2.300 3.500 5 3.500 8s-1 5.700-3.500 8c-2.500-2.300-3.500-5-3.500-8s1-5.700 3.500-8z"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol>
   </svg>
 
@@ -81,9 +85,11 @@
     </header>
 
     <div id="workspace">
+      <nav id="rail" class="rail" aria-label="Side panels"></nav>
       <aside id="sidebar" aria-label="Project files">
         <div class="side-header">
           <span id="side-title" class="side-title">Files</span>
+          <div id="ext-actions" class="side-actions ext-actions"></div>
           <div class="side-actions">
             <button id="btn-project-search" type="button" class="icon-btn small" title="Search and replace in project (Ctrl+Shift+F)" aria-label="Search and replace in project"><svg aria-hidden="true"><use href="#i-find"/></svg></button>
             <button id="btn-filter" type="button" class="icon-btn small" title="Filter files" aria-label="Filter files" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -99,6 +105,11 @@
           <div id="ps-status" class="ps-status" role="status"></div>
           <div id="ps-results" class="ps-results"></div>
         </div>
+        <div id="ext-panel" class="ext-panel hidden">
+          <div class="side-search"><input id="ext-query" type="text" placeholder="Search extensions" aria-label="Search extensions" spellcheck="false" /></div>
+          <div id="ext-list" class="ext-list"></div>
+        </div>
+        <div id="ext-view" class="ext-view hidden"></div>
         <div id="file-tree" class="file-tree"><div class="tree-empty">Open a project to see its files.</div></div>
         <section id="outline-section" class="outline-section">
           <button id="btn-outline" type="button" class="outline-header" aria-expanded="true"><svg class="chev" aria-hidden="true"><use href="#i-right"/></svg><span class="side-title">Outline</span></button>
@@ -232,7 +243,7 @@
               <span id="warning-badge" class="chip warn hidden"></span>
               <svg aria-hidden="true"><use href="#i-up"/></svg>
             </button>
-            <div class="log-right"><span id="word-count"></span><span id="cursor-pos"></span><button id="status-compiler" type="button" class="status-btn" title="Change compiler">pdfLaTeX</button></div>
+            <div class="log-right"><span id="ext-status" class="ext-status"></span><span id="word-count"></span><span id="cursor-pos"></span><button id="status-compiler" type="button" class="status-btn" title="Change compiler">pdfLaTeX</button></div>
           </div>
         </div>
       </main>
@@ -380,6 +391,17 @@
     </div>
   </div>
 
+  <div id="ext-install" class="overlay hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ext-install-title"></div></div>
+  <div id="ext-detail" class="overlay hidden"><div class="modal ext-modal" role="dialog" aria-modal="true" aria-labelledby="ext-detail-title"></div></div>
+  <div id="ext-ask" class="overlay top hidden">
+    <div class="palette" role="dialog" aria-modal="true" aria-labelledby="ext-ask-title">
+      <div id="ext-ask-title" class="ext-ask-title"></div>
+      <div class="picker-search"><input id="ext-ask-input" type="text" aria-labelledby="ext-ask-title" spellcheck="false" autocomplete="off" /></div>
+      <div id="ext-ask-list" class="palette-list"></div>
+    </div>
+  </div>
+  <div id="ext-notices" class="ext-notices"></div>
+
   <div id="present" class="present hidden" tabindex="-1" role="dialog" aria-label="Presentation"></div>
 
   <div id="modal-overlay" class="overlay hidden">
@@ -410,6 +432,7 @@
 
   <script src="templates.js"></script>
   <script src="tools.js"></script>
+  <script src="extensions.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

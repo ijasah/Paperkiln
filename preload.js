@@ -52,6 +52,29 @@ contextBridge.exposeInMainWorld('electronAPI', {
   spellLearn: (word) => ipcRenderer.invoke('spell:learn', word),
   lookupReference: (query) => ipcRenderer.invoke('refs:lookup', query),
 
+  // --- Extensions ---
+  extensions: {
+    list: () => ipcRenderer.invoke('ext:list'),
+    market: (refresh) => ipcRenderer.invoke('ext:market', refresh),
+    prepare: (id) => ipcRenderer.invoke('ext:prepare', id),
+    prepareFile: () => ipcRenderer.invoke('ext:prepare-file'),
+    prepareFolder: () => ipcRenderer.invoke('ext:prepare-folder'),
+    confirm: (token) => ipcRenderer.invoke('ext:confirm', token),
+    discard: (token) => ipcRenderer.invoke('ext:discard', token),
+    enable: (id, on) => ipcRenderer.invoke('ext:enable', id, on),
+    uninstall: (id) => ipcRenderer.invoke('ext:uninstall', id),
+    reload: (id) => ipcRenderer.invoke('ext:reload', id),
+    details: (id) => ipcRenderer.invoke('ext:details', id),
+    setSetting: (id, key, value) => ipcRenderer.invoke('ext:set-setting', id, key, value),
+    command: (id, command, args) => ipcRenderer.invoke('ext:command', id, command, args),
+    openView: (id, view) => ipcRenderer.invoke('ext:view-open', id, view),
+    template: (id, index, destination) => ipcRenderer.invoke('ext:template', id, index, destination),
+    sendView: (message) => ipcRenderer.send('ext:view-message', message),
+    event: (name, data) => ipcRenderer.send('ext:event', { name, data }),
+    answer: (reply) => ipcRenderer.send('ext:answer', reply),
+    on: (channel, callback) => { if (/^ext:[a-z-]+$/.test(channel)) ipcRenderer.on(channel, (_, data) => callback(data)); },
+  },
+
   // --- App ---
   quit: () => ipcRenderer.invoke('app:quit'),
   setWindowTheme: (theme) => ipcRenderer.invoke('window:theme', theme),

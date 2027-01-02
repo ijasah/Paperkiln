@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<!-- Extensions run in workers below this page and inherit this policy: no network, no files. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-host' blob: 'unsafe-eval'; worker-src blob:" />
+<title>Paperkiln extensions</title>
+</head>
+<body>
+<script nonce="host">
+  // One sandboxed frame per extension, so each has its own origin, and one worker inside it, so each can be stopped alone.
+  const running = new Map();
+  const frameSource = `<script nonce="host">
+    let worker;
+    addEventListener('message', (e) => {
+      if (e.source !== parent) return;
+      if (worker) { worker.postMessage(e.data); return; }
+      const url = URL.createObjectURL(new Blob([e.data.source], { type: 'text/javascript' }));
+      worker = new Worker(url, { name: e.data.id });
+      worker.onmessage = (m) => parent.postMessage(m.data, '*');
+      worker.onerror = (m) => { m.preventDefault(); parent.postMessage({ t: 'log', level: 'error', text: m.message || 'The extension could not start.' }, '*'); };
+    });
+  <\/script>`;
+  hostBridge.onMessage(({ id, message }) => {
+    if (message.t === 'start') {
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.srcdoc = frameSource;
+      frame.queue = [{ id, source: message.source }]; // kept until the frame can listen
+      frame.onload = () => { for (const item of frame.queue) frame.contentWindow.postMessage(item, '*'); frame.queue = null; };
+      running.set(id, frame);
+      document.body.appendChild(frame);
+    } else if (message.t === 'stop') {
+      const frame = running.get(id);
+      running.delete(id);
+      if (frame) frame.remove();
+    } else if (running.has(id)) {
+      const frame = running.get(id);
+      if (frame.queue) frame.queue.push(message); else frame.contentWindow.postMessage(message, '*');
+    }
+  });
+  addEventListener('message', (e) => {
+    for (const [id, frame] of running) if (frame.contentWindow === e.source) { hostBridge.send({ id, message: e.data }); return; }
+  });
+  hostBridge.ready();
+</script>
+</body>
+</html>

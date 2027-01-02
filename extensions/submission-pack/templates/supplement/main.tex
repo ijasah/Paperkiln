@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\thepage}{S\arabic{page}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\title{Supplementary material for\\ \emph{Title of your paper}}
+\author{First Author \and Second Author}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Additional methods}
+
+Describe what did not fit in the paper. Equation~\eqref{eq:loss} gives the full objective.
+\begin{equation}
+  L(\theta) = \sum_{i=1}^{n} \bigl(y_i - f_\theta(x_i)\bigr)^2 + \lambda \lVert \theta \rVert^2
+  \label{eq:loss}
+\end{equation}
+
+\section{Additional results}
+
+Table~\ref{tab:settings} lists the settings used in every experiment.
+
+\begin{table}[h]
+  \centering
+  \caption{Settings used in every experiment.}
+  \label{tab:settings}
+  \begin{tabular}{lr}
+    \hline
+    Setting & Value \\
+    \hline
+    Learning rate & 0.001 \\
+    Batch size & 64 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\end{document}

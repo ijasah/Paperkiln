@@ -1,0 +1,26 @@
+{
+  "name": "submission-pack",
+  "publisher": "paperkiln",
+  "displayName": "Submission Pack",
+  "version": "1.0.0",
+  "description": "Templates for the papers around your paper: response to reviewers, one-page rebuttal and supplementary material, with matching snippets.",
+  "license": "MIT",
+  "homepage": "https://github.com/ijasah/Paperkiln",
+  "icon": "icon.svg",
+  "keywords": ["template", "rebuttal", "reviewers", "response", "supplement", "snippets"],
+  "engines": { "paperkiln": "^1.3.0" },
+  "contributes": {
+    "templates": [
+      { "name": "Response to reviewers", "description": "Each comment in a box with your answer and the change below it", "group": "Submitting a paper", "path": "templates/response", "folder": "response-to-reviewers" },
+      { "name": "One-page rebuttal", "description": "Two tight columns for conferences with a page limit", "group": "Submitting a paper", "path": "templates/rebuttal", "folder": "rebuttal" },
+      { "name": "Supplementary material", "description": "Pages, figures and equations numbered S1, S2, S3", "group": "Submitting a paper", "path": "templates/supplement", "folder": "supplementary-material" }
+    ],
+    "snippets": [
+      { "label": "point", "description": "Reviewer comment and answer", "body": ["\\\\begin{point}", "  ${1:What the reviewer wrote.}", "\\\\end{point}", "", "${2:Your answer.}", "", "\\\\change{${3:Section 3}}{${4:The new text.}}", "$0"] },
+      { "label": "contributions", "description": "List of contributions", "body": ["Our contributions are:", "\\\\begin{itemize}", "  \\\\item ${1:First contribution.}", "  \\\\item ${2:Second contribution.}", "\\\\end{itemize}", "$0"] },
+      { "label": "dataavailability", "description": "Data availability statement", "body": ["\\\\section*{Data availability}", "The data that support the findings of this study are available ${1:at} ${2:\\\\url{https://}}.", "$0"] },
+      { "label": "conflict", "description": "Competing interests statement", "body": ["\\\\section*{Competing interests}", "The authors declare ${1:no competing interests}.", "$0"] },
+      { "label": "subfigures", "description": "Two images side by side", "body": ["\\\\begin{figure}[t]", "  \\\\centering", "  \\\\begin{minipage}{0.48\\\\linewidth}", "    \\\\centering", "    \\\\includegraphics[width=\\\\linewidth]{${1:left}}", "    (a) ${2:Left caption}", "  \\\\end{minipage}\\\\hfill", "  \\\\begin{minipage}{0.48\\\\linewidth}", "    \\\\centering", "    \\\\includegraphics[width=\\\\linewidth]{${3:right}}", "    (b) ${4:Right caption}", "  \\\\end{minipage}", "  \\\\caption{${5:Caption}}", "  \\\\label{fig:${6:name}}", "\\\\end{figure}", "$0"] }
+    ]
+  }
+}

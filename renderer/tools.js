@@ -560,6 +560,7 @@ window.createTools = function createTools(ctx) {
     $('search-panel').classList.toggle('hidden', !open);
     $('sidebar').classList.toggle('searching', open);
     $('side-title').textContent = open ? 'Search' : 'Files';
+    ctx.onSidePanel(open ? 'search' : 'files');
     if (!open) return;
     if ($('sidebar').classList.contains('collapsed')) ctx.toggleSidebar();
     const selection = monacoReady() && state.editor.getModel() ? state.editor.getModel().getValueInRange(state.editor.getSelection()) : '';
@@ -1015,5 +1016,5 @@ window.createTools = function createTools(ctx) {
     ] : []),
   ] : []);
 
-  return { setupEditor, setupEvents, pageRendered, pdfLoaded, decorateIssue, settings, commands, openReferences, openHistory, closeSearch: () => { if (!$('search-panel').classList.contains('hidden')) toggleSearch(false); $('ps-query').value = ''; $('ps-results').replaceChildren(); $('ps-status').textContent = ''; }, closeFind: () => { if (find.open) closeFind(); }, overlays: ['history-overlay', 'ref-overlay'], _test: { proseOf, mathAt, mathSource, closest, quickFix, flatten } };
+  return { setupEditor, setupEvents, readText, writeText, toggleSearch, pageRendered, pdfLoaded, decorateIssue, settings, commands, openReferences, openHistory, closeSearch: () => { if (!$('search-panel').classList.contains('hidden')) toggleSearch(false); $('ps-query').value = ''; $('ps-results').replaceChildren(); $('ps-status').textContent = ''; }, closeFind: () => { if (find.open) closeFind(); }, overlays: ['history-overlay', 'ref-overlay'], _test: { proseOf, mathAt, mathSource, closest, quickFix, flatten } };
 };

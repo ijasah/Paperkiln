@@ -1,0 +1,29 @@
+{
+  "name": "reference-check",
+  "publisher": "paperkiln",
+  "displayName": "Reference Check",
+  "version": "1.0.0",
+  "description": "Looks up your bibliography on Crossref to find retracted papers, wrong DOIs and missing details.",
+  "license": "MIT",
+  "homepage": "https://github.com/ijasah/Paperkiln",
+  "icon": "icon.svg",
+  "keywords": ["bibliography", "bib", "doi", "crossref", "retraction", "citations"],
+  "engines": { "paperkiln": "^1.3.0" },
+  "main": "main.js",
+  "activationEvents": ["onFile:*.bib"],
+  "permissions": ["project.read", "project.write", "network:api.crossref.org", "agent"],
+  "contributes": {
+    "commands": [
+      { "command": "reference-check.run", "title": "Check references", "icon": "refresh", "when": "projectOpen" }
+    ],
+    "menus": {
+      "view/title": [{ "command": "reference-check.run", "view": "reference-check.results" }],
+      "editor/context": [{ "command": "reference-check.run", "when": "resourceExt == bib" }],
+      "file/context": [{ "command": "reference-check.run", "when": "resourceExt == bib" }]
+    },
+    "views": [{ "id": "reference-check.results", "name": "Reference Check", "type": "html", "icon": "quote" }],
+    "agentTools": [
+      { "name": "check_references", "title": "Checking references on Crossref", "description": "Look up every bibliography entry that has a DOI on Crossref. Reports retracted papers, DOIs that do not exist or belong to another paper, and fields that could be filled in." }
+    ]
+  }
+}

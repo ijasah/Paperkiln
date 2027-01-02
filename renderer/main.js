@@ -174,6 +174,7 @@
   function setLogOpen(open) { $('log-panel').classList.toggle('open', open); }
 
   function updateAgentContext() {
+    extensions.context();
     $('agent-context').textContent = !state.projectRoot ? 'Open a project to start' : state.activePath ? 'Using ' + relPath(state.activePath) : baseName(state.projectRoot);
   }
 
@@ -970,6 +971,7 @@
     if (!file) return;
     if (!file.dirty) { file.dirty = true; renderTabs(); }
     refreshOutline();
+    extensions.typed(state.activePath);
     if (state.autoCompile && /\.(tex|bib|sty|cls|tikz)$/i.test(state.activePath)) scheduleAutoCompile();
   }
 
@@ -1057,6 +1059,7 @@
     await api().writeFile({ filePath, content });
     file.content = content;
     if (fileText(filePath) === content && file.dirty) { file.dirty = false; renderTabs(); } // typing may have continued during the write
+    extensions.saved(filePath);
     if (!quiet) log('Saved ' + baseName(filePath), 'success');
     if (/\.(tex|bib)$/i.test(filePath)) scheduleIndex();
     if (state.autoCompile && /\.(tex|bib|sty|cls)$/i.test(filePath)) scheduleAutoCompile();
@@ -1267,12 +1270,14 @@
     const menu = $('context-menu');
     const isTex = !entry.isDirectory && extOf(entry.path) === 'tex';
     menu.innerHTML = (isTex ? '<button data-cmd="main">Set as main document</button>' : '') + '<button data-cmd="rename">Rename</button><button data-cmd="delete" class="danger">Move to trash</button>';
+    const added = entry.isDirectory ? [] : extensions.fileMenu(entry.path);
+    if (added.length) menu.append(document.createElement('hr'), ...added.map((item) => { const b = document.createElement('button'); b.textContent = item.label; b.onclick = () => { menu.classList.add('hidden'); item.action(); }; return b; }));
     menu.style.left = Math.min(event.clientX, window.innerWidth - 200) + 'px';
-    menu.style.top = Math.min(event.clientY, window.innerHeight - 110) + 'px';
+    menu.style.top = Math.min(event.clientY, window.innerHeight - 110 - added.length * 32) + 'px';
     menu.classList.remove('hidden');
     const close = () => menu.classList.add('hidden');
     const main = menu.querySelector('[data-cmd="main"]');
-    if (main) main.onclick = () => { close(); state.mainFile = relPath(entry.path); localStorage.setItem('main:' + state.projectRoot, state.mainFile); renderTree(); log('Main document: ' + state.mainFile, 'success'); };
+    if (main) main.onclick = () => { close(); state.mainFile = relPath(entry.path); localStorage.setItem('main:' + state.projectRoot, state.mainFile); extensions.context(); renderTree(); log('Main document: ' + state.mainFile, 'success'); };
     menu.querySelector('[data-cmd="rename"]').onclick = () => {
       close();
       openPrompt('Rename', 'Rename', entry.name, async (name) => {
@@ -1351,9 +1356,11 @@
           { label: 'Open PDF in default viewer', action: () => api().openItem(state.pdfPath) },
         ] : []),
       ] : []),
+      ...extensions.projectMenu(),
       '-',
       ...(state.projectRoot ? [{ label: 'Formatting toolbar', check: !document.body.classList.contains('hide-format'), action: () => setFormatBar(document.body.classList.contains('hide-format')) }, ...tools.settings()] : []),
       { label: state.dark ? 'Use light theme' : 'Use dark theme', action: () => { state.dark = !state.dark; applyTheme(); } },
+      { label: 'Extensions\u2026', kbd: 'Ctrl+Shift+X', action: () => extensions.show('extensions') },
       { label: 'Agent provider settings', action: openAgentSettings },
       { label: 'Check LaTeX setup', action: async () => { await checkDependencies(false); $('dependency-overlay').classList.remove('hidden'); } },
       { label: 'Check for updates\u2026', action: checkForUpdate },
@@ -1403,7 +1410,7 @@
         ...COMPILERS.map(([id, label]) => ({ label: 'Compile with ' + label, action: () => { setCompiler(id); return compile(); } })),
       );
     }
-    commands.push({ label: 'Show or hide agent', kbd: 'Ctrl+Shift+A', action: () => toggleAgent() }, { label: 'Choose agent model', action: () => { toggleAgent(true); openModelPicker(); } });
+    commands.push(...extensions.commands().slice(1), { label: 'Show or hide agent', kbd: 'Ctrl+Shift+A', action: () => toggleAgent() }, { label: 'Choose agent model', action: () => { toggleAgent(true); openModelPicker(); } });
     return commands;
   }
 
@@ -1516,7 +1523,8 @@
   function renderTemplateGrid() {
     const grid = $('template-grid');
     const groups = ['Start', 'Papers', 'Theses, reports and books', 'Teaching', 'Talks and posters', 'Letters and CVs'];
-    const order = TEMPLATES.concat(window.EXTRA_TEMPLATES || []).map((tpl) => ({ ...tpl, group: tpl.group || { blank: 'Start', article: 'Start', ieee: 'Papers', report: groups[2], book: groups[2], beamer: groups[4], resume: groups[5] }[tpl.id] }));
+    const order = TEMPLATES.concat(window.EXTRA_TEMPLATES || [], extensions.templates()).map((tpl) => ({ ...tpl, group: tpl.group || { blank: 'Start', article: 'Start', ieee: 'Papers', report: groups[2], book: groups[2], beamer: groups[4], resume: groups[5] }[tpl.id] }));
+    groups.push(...new Set(order.map((tpl) => tpl.group).filter((group) => !groups.includes(group))));
     grid.replaceChildren(...groups.flatMap((group) => [Object.assign(document.createElement('h4'), { textContent: group }), ...order.filter((tpl) => tpl.group === group).map((tpl) => {
       const card = document.createElement('button');
       card.type = 'button';
@@ -1540,7 +1548,8 @@
       let destination = await api().pathJoin(parent, name);
       for (let n = 1; await api().exists(destination); n++) destination = await api().pathJoin(parent, name + ' (' + n + ')');
       await api().mkdir(destination);
-      for (const [rel, content] of Object.entries(tpl.files)) {
+      if (tpl.create) await tpl.create(destination);
+      for (const [rel, content] of Object.entries(tpl.files || {})) {
         await api().createFile({ filePath: await api().pathJoin(destination, rel), content });
       }
       await loadProject(destination);
@@ -2131,6 +2140,7 @@
     const errors = issues.filter((i) => i.kind === 'error').length;
     state.lastIssues = issues.filter((i) => i.kind === 'error').slice(0, 12).map((i) => ({ message: i.message, line: i.line || null, file: i.file ? baseName(i.file) : null }));
     $('btn-fix-with-agent').classList.toggle('hidden', !errors);
+    extensions.compiled({ success: Boolean(result.success), errors: state.lastIssues });
 
     if (result.pdfPath && (result.success || result.pdfUpdated)) await loadPdf(result.pdfPath);
     if (result.success) {
@@ -2435,7 +2445,7 @@
       }
       if (e.key !== 'Escape') return;
       if (!$('model-picker').classList.contains('hidden')) { closeModelPicker(); $('agent-input').focus(); return; }
-      const layer = ['context-menu', 'error-overlay', 'palette-overlay', 'modal-overlay', ...tools.overlays, 'template-overlay', 'agent-settings-overlay', 'dependency-overlay'].find((id) => !$(id).classList.contains('hidden'));
+      const layer = ['context-menu', 'error-overlay', 'palette-overlay', 'modal-overlay', ...tools.overlays, ...extensions.overlays, 'template-overlay', 'agent-settings-overlay', 'dependency-overlay'].find((id) => !$(id).classList.contains('hidden'));
       if (layer) { $(layer).classList.add('hidden'); return; }
       if (document.activeElement === document.body || $('log-panel').contains(document.activeElement)) setLogOpen(false);
     });
@@ -2667,7 +2677,11 @@
   // ---------------------------------------------------------------------------
   const tools = window.createTools({
     $, state, api, escapeHtml, icon, toast, showError, errorText, baseName, extOf, relPath, debounce, TEXT_EXT, fileText, openFile, saveFile, compile, setView, goToPage,
-    buildIndex, renderTree, insertSnippet, openPrompt, showMenu, toggleAgent, toggleSidebar, submitAgentPrompt, resolveIssuePath, commandNames: COMMANDS.map(([name]) => name), environmentNames: ENVIRONMENTS,
+    buildIndex, renderTree, insertSnippet, openPrompt, showMenu, toggleAgent, toggleSidebar, submitAgentPrompt, resolveIssuePath, commandNames: COMMANDS.map(([name]) => name), environmentNames: ENVIRONMENTS, onSidePanel: (panel) => extensions.setPanel(panel),
+  });
+  const extensions = window.createExtensions({
+    $, state, api, icon, toast, showError, errorText, showMenu, debounce, extOf, relPath, openFile, compile, setView, renderMarkdown, toggleSidebar, sidebarVisible,
+    readText: tools.readText, writeText: tools.writeText, toggleSearch: tools.toggleSearch, refreshFiles: async () => { await renderTree(); scheduleIndex(); },
   });
 
   async function init() {
@@ -2690,6 +2704,7 @@
       setupSplit();
       setupEvents();
       tools.setupEvents();
+      extensions.setup();
       setCompiler(state.compiler);
       updateAgentContext();
       setView(state.view);

@@ -1,0 +1,41 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in,top=0.7in,bottom=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\columnsep}{0.3in}
+\pagestyle{empty}
+
+\newcommand{\Ra}{\textcolor{red!70!black}{\textbf{R1}}}
+\newcommand{\Rb}{\textcolor{blue!70!black}{\textbf{R2}}}
+\newcommand{\Rc}{\textcolor{green!45!black}{\textbf{R3}}}
+\newcommand{\topic}[1]{\textbf{#1}\enspace}
+
+\begin{document}
+
+\textbf{Rebuttal for paper \#1234}
+
+We thank the reviewers. They found the problem important (\Ra, \Rc), the method simple (\Rb) and the writing clear (\Ra, \Rb). We answer the main concerns first.
+
+\topic{Only one dataset (\Ra, \Rb).} State the new result in the first sentence, then give the numbers:
+
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+Method & Dataset A & Dataset B \\
+\hline
+Baseline & 71.2 & 64.8 \\
+Ours & 75.9 & 69.3 \\
+\hline
+\end{tabular}
+\end{center}
+
+\topic{Cost at test time (\Rb).} Answer with a measurement and say where it will appear in the paper.
+
+\topic{Missing comparison (\Rc).} Explain what you compared and why, then promise only what you can deliver.
+
+\topic{Smaller points.} We will fix the typos and define every symbol where it is first used (\Ra, \Rc).
+
+\end{document}

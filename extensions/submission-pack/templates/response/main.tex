@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\fboxsep}{8pt}
+\newsavebox{\pointbox}
+
+\newcounter{reviewer}
+\newcounter{point}[reviewer]
+\renewcommand{\thepoint}{\thereviewer.\arabic{point}}
+\newcommand{\reviewer}{\refstepcounter{reviewer}\section*{Reviewer \thereviewer}}
+\newenvironment{point}
+  {\refstepcounter{point}\begin{lrbox}{\pointbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\textbf{Comment \thepoint}\quad\ignorespaces}
+  {\end{minipage}\end{lrbox}\colorbox[gray]{0.94}{\usebox{\pointbox}}}
+\newcommand{\change}[2]{\begin{quote}\textbf{Changed in #1:} \textcolor{blue!60!black}{#2}\end{quote}}
+
+\begin{document}
+
+{\Large\bfseries Response to the reviewers}
+
+Manuscript: \emph{Title of your paper}
+
+We thank the editor and the reviewers for their careful reading. Each comment is answered below. New text from the revised manuscript is shown in blue.
+
+\reviewer
+
+\begin{point}
+  The evaluation uses a single dataset, so it is unclear how well the method generalises.
+\end{point}
+
+We agree. We repeated the experiment on a second dataset and report the results in a new table.
+
+\change{Section 4.2}{The improvement also holds on the second dataset.}
+
+\begin{point}
+  The meaning of the symbol $\alpha$ is not given.
+\end{point}
+
+Thank you for spotting this. We now define it where it first appears.
+
+\reviewer
+
+\begin{point}
+  The related work section does not say how this approach differs from earlier ones.
+\end{point}
+
+We rewrote the last paragraph of the section to state the difference directly.
+
+\end{document}
