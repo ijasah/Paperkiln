@@ -128,7 +128,7 @@ code { font: 0.92em var(--code); }
 .extend h3 { font-size: 19px; font-weight: 570; margin-bottom: 4px; }
 .extend .three p { color: var(--soft); max-width: 30em; }
 .extend .make { margin-top: 44px; }
-.extend .make a { color: var(--glaze); text-underline-offset: 4px; }
+.extend .make span { color: var(--soft); }
 
 /* Theme comparison */
 .themes { padding-block: clamp(70px, 10vh, 120px); }
